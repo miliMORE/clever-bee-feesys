@@ -18,5 +18,9 @@ def sync_profile_group(sender, instance: UserProfile, **kwargs):
     if instance.role:
         g, _ = Group.objects.get_or_create(name=ROLE_TO_GROUP[instance.role])
         user.groups.add(g)
-    user.is_staff = True
-    user.save(update_fields=["is_staff"])
+    # Only a director uses Django admin. An existing superuser stays staff.
+    # Deputies, heads, and cashiers must not be given the admin side door.
+    should_be_staff = bool(user.is_superuser or instance.role == 'DIRECTOR')
+    if user.is_staff != should_be_staff:
+        user.is_staff = should_be_staff
+        user.save(update_fields=['is_staff'])

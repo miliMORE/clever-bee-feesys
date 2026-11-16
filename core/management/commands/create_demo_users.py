@@ -28,10 +28,13 @@ class Command(BaseCommand):
                 continue
             try:
                 with transaction.atomic():
+                    # Staff is only the director (and a superuser). The profile
+                    # signal enforces the same rule on save.
+                    should_be_staff = bool(is_super or role == 'DIRECTOR')
                     user = User(
                         username=username,
                         email=email,
-                        is_staff=True,
+                        is_staff=should_be_staff,
                         is_superuser=is_super,
                     )
                     user.set_password(DEFAULT_PASSWORD)

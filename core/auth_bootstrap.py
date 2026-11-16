@@ -4,7 +4,9 @@ from django.db import transaction
 
 GROUP_RULES = {
     'DEPUTY': [
-        ('core', 'student', ['add', 'change', 'view']),
+        # View only. New students are registered through the deputy console,
+        # which numbers them and writes the audit log. Admin add/change is closed.
+        ('core', 'student', ['view']),
         ('core', 'classlevel', ['view']),
         ('core', 'term', ['view']),
         ('core', 'academicyear', ['view']),
@@ -39,7 +41,13 @@ def ensure_groups_and_perms(sender, **kwargs):
 
         core_cts = ContentType.objects.filter(app_label='core')
         all_core_perms = Permission.objects.filter(content_type__in=core_cts)
-        groups['DIRECTOR'].permissions.set(all_core_perms)
+        # Audit rows are append-only, including for the director.
+        audit_ct = ContentType.objects.filter(app_label='core', model='auditlog')
+        director_perms = all_core_perms.exclude(
+            content_type__in=audit_ct,
+            codename__in=['add_auditlog', 'change_auditlog', 'delete_auditlog'],
+        )
+        groups['DIRECTOR'].permissions.set(director_perms)
 
         for grp, rules in GROUP_RULES.items():
             if grp == 'DIRECTOR' or rules == 'ALL':

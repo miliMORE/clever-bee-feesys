@@ -22,6 +22,8 @@ class StudentAdmin(admin.ModelAdmin):
     list_display = ('admission_no','last_name','first_name','boarding_status','status')
     list_filter = ('status','boarding_status')
     search_fields = ('admission_no','first_name','last_name')
+    # The enrolment year is copied from the term on save.
+    readonly_fields = ('year_enrolled',)
 
 @admin.register(models.FeeStructure)
 class FeeStructureAdmin(admin.ModelAdmin):
@@ -75,3 +77,15 @@ class AuditLogAdmin(admin.ModelAdmin):
     list_display = ('at','actor','action','entity','entity_id')
     list_filter = ('action','entity','at')
     search_fields = ('actor__username','entity','entity_id')
+
+    def get_readonly_fields(self, request, obj=None):
+        return [field.name for field in self.model._meta.concrete_fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
