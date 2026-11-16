@@ -1,7 +1,7 @@
 import uuid
 from django.db import models
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, RegexValidator
 
 MONEY = dict(max_digits=12, decimal_places=2)
 
@@ -40,8 +40,21 @@ class ClassLevel(UUIDModel):
         verbose_name_plural = 'Class levels'
     def __str__(self): return f"{self.get_section_display()} - {self.name}"
 
+# Admission numbers use this as YYYY. Keep it to four digits.
+ACADEMIC_YEAR_NAME_RE = r'^\d{4}$'
+
 class AcademicYear(UUIDModel):
-    name = models.CharField(max_length=9, unique=True)  # e.g. "2025"
+    name = models.CharField(
+        max_length=9,
+        unique=True,
+        validators=[
+            RegexValidator(
+                regex=ACADEMIC_YEAR_NAME_RE,
+                message='Academic year name must be exactly 4 digits.',
+            )
+        ],
+        help_text='Exactly four digits, for example 2026.',
+    )
     class Meta:
         ordering = ['-name']
         verbose_name = 'Academic year'
@@ -79,16 +92,63 @@ class Student(UUIDModel):
     contact1 = models.CharField(max_length=64, blank=True)
     residence = models.TextField(blank=True)
 
-    year_enrolled = models.ForeignKey('AcademicYear', on_delete=models.PROTECT, related_name='enrolled_students', null=True, blank=True)
-    term_enrolled = models.ForeignKey('Term', on_delete=models.PROTECT, related_name='enrolled_students', null=True, blank=True)
+    year_enrolled = models.ForeignKey(
+        'AcademicYear',
+        on_delete=models.PROTECT,
+        related_name='enrolled_students',
+        null=True,
+        blank=True,
+        help_text='Set from the enrolment term. Do not enter this by hand.',
+    )
+    term_enrolled = models.ForeignKey(
+        'Term',
+        on_delete=models.PROTECT,
+        related_name='enrolled_students',
+        null=True,
+        blank=True,
+        help_text='Required for new students. The admission year is taken from this term.',
+    )
     enrollment_class = models.ForeignKey('ClassLevel', on_delete=models.PROTECT, related_name='enrolled_students', null=True, blank=True)
 
     boarding_status = models.CharField(max_length=10, choices=BOARDING, default='DAY')
     status = models.CharField(max_length=12, choices=STATUS, default='ACTIVE')
+    guardian_consent_recorded = models.BooleanField(default=False)
+    consent_date = models.DateField(null=True, blank=True)
+    consent_recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='recorded_consents',
+    )
+    # Leavers stay in the table. status and left_on record that they left.
+    left_on = models.DateField(null=True, blank=True)
 
     class Meta:
         ordering = ['last_name', 'first_name']
         verbose_name_plural = 'Students'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['upi'],
+                condition=~models.Q(upi=''),
+                name='uniq_student_upi_when_present',
+            ),
+            models.UniqueConstraint(
+                fields=['birth_cert_no'],
+                condition=~models.Q(birth_cert_no=''),
+                name='uniq_student_birth_cert_no_when_present',
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        # The admission year is the enrolment term's year, never a typed value.
+        if self.term_enrolled_id:
+            self.year_enrolled_id = self.term_enrolled.year_id
+            update_fields = kwargs.get('update_fields')
+            if update_fields is not None:
+                kwargs['update_fields'] = set(update_fields) | {'year_enrolled'}
+        super().save(*args, **kwargs)
+
     def __str__(self): return f"{self.admission_no} - {self.last_name}, {self.first_name}"
 
 class FeeStructure(UUIDModel):

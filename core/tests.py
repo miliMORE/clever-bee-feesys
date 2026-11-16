@@ -1,12 +1,14 @@
 from io import StringIO
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model
 from django.core.management import call_command
 from django.db.utils import OperationalError
-from django.test import TestCase
+from django.test import Client, TestCase, override_settings
 
 from core.management.commands.create_demo_users import DEFAULT_PASSWORD
+from core.models import UserProfile
 
 
 def _user_snapshot(user):
@@ -83,7 +85,7 @@ class CreateDemoUsersTests(TestCase):
             self.assertEqual(_user_snapshot(User.objects.get(username=username)), kept[username])
 
         cashier = User.objects.get(username='cashier')
-        self.assertTrue(cashier.is_staff)
+        self.assertFalse(cashier.is_staff)
         self.assertFalse(cashier.is_superuser)
         self.assertEqual(cashier.email, 'cashier@example.com')
         self.assertEqual(cashier.profile.role, 'CASHIER')
@@ -109,8 +111,8 @@ class HomePageTests(TestCase):
         user = get_user_model().objects.create_user(
             username='staffer',
             password='staff-pass',
-            is_staff=True,
         )
+        UserProfile.objects.create(user=user, role='DIRECTOR')
         self.client.force_login(user)
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
@@ -149,3 +151,40 @@ class HealthzTests(TestCase):
             response = self.client.get('/healthz')
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json(), {'status': 'unavailable'})
+
+    def test_production_https_settings_exempt_healthz_when_debug_off(self):
+        if settings.DEBUG:
+            self.skipTest('DEBUG is on; production HTTPS flags are not applied')
+        self.assertTrue(settings.SECURE_SSL_REDIRECT)
+        self.assertEqual(settings.SECURE_HSTS_SECONDS, 3600)
+        self.assertTrue(settings.SESSION_COOKIE_SECURE)
+        self.assertTrue(settings.CSRF_COOKIE_SECURE)
+        self.assertEqual(
+            settings.SECURE_PROXY_SSL_HEADER,
+            ('HTTP_X_FORWARDED_PROTO', 'https'),
+        )
+        self.assertIn(r'^healthz$', settings.SECURE_REDIRECT_EXEMPT)
+        self.assertIn(r'^healthz/$', settings.SECURE_REDIRECT_EXEMPT)
+
+    @override_settings(
+        DEBUG=False,
+        SECURE_SSL_REDIRECT=True,
+        SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'),
+        SECURE_REDIRECT_EXEMPT=[r'^healthz$', r'^healthz/$'],
+    )
+    def test_healthz_over_http_is_not_redirected_when_debug_off(self):
+        # Middleware reads the redirect flags when the client is built.
+        client = Client()
+        for path in ('/healthz', '/healthz/'):
+            response = client.get(path)
+            self.assertEqual(response.status_code, 200, path)
+            self.assertEqual(response.json(), {'status': 'ok'})
+            self.assertNotIn(response.status_code, (301, 302))
+
+        home = client.get('/')
+        self.assertIn(home.status_code, (301, 302))
+        self.assertTrue(home['Location'].startswith('https://'))
+
+        # Railway's proxy marks browser requests as HTTPS. Those are not bounced.
+        proxied = client.get('/', HTTP_X_FORWARDED_PROTO='https')
+        self.assertEqual(proxied.status_code, 200)

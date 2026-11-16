@@ -115,9 +115,17 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 if not DEBUG:
-    # The platform proxy terminates TLS and sets X-Forwarded-Proto.
-    # SSL redirect stays off so an HTTP /healthz probe behind that proxy is not bounced.
+    # Railway terminates TLS and sets X-Forwarded-Proto. Browser traffic
+    # is redirected to HTTPS and gets HSTS. The platform healthcheck calls
+    # /healthz over plain HTTP, so that path is exempt from the redirect.
+    # SecurityMiddleware strips the leading slash before matching.
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 3600
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 3600
+    SECURE_REDIRECT_EXEMPT = [r'^healthz$', r'^healthz/$']
+
+# After login, branch on UserProfile.role (see core.redirects).
+LOGIN_URL = '/accounts/login/'
+LOGIN_REDIRECT_URL = '/accounts/profile/'
