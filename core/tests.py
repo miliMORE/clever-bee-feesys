@@ -9,6 +9,7 @@ from django.test import Client, TestCase, override_settings
 
 from core.management.commands.create_demo_users import DEFAULT_PASSWORD
 from core.models import UserProfile
+from feesys.settings import _env_flag
 
 
 def _user_snapshot(user):
@@ -171,7 +172,7 @@ class HealthzTests(TestCase):
         self.assertEqual(response.json(), {'status': 'unavailable'})
 
     def test_production_https_settings_exempt_healthz_when_debug_off(self):
-        if settings.DEBUG:
+        if _env_flag('DEBUG'):
             self.skipTest('DEBUG is on; production HTTPS flags are not applied')
         self.assertTrue(settings.SECURE_SSL_REDIRECT)
         self.assertEqual(settings.SECURE_HSTS_SECONDS, 3600)
