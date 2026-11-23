@@ -1,0 +1,6 @@
+<tr>
+  <td><a href="{% url 'deputy:student' student.id %}">{{ student.admission_no }}</a></td>
+  <td>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</td>
+  <td>{% if student.enrollment_class %}{{ student.enrollment_class.name }}{% else %}No class{% endif %}</td>
+  <td>{{ student.get_boarding_status_display }}</td>
+</tr>

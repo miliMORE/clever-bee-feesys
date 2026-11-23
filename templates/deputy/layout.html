@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block heading %}{% endblock %}
+{% block extra_style %}
+<style>
+  .deputy-nav{display:flex;flex-wrap:wrap;gap:.45rem .8rem;align-items:center;margin:0 0 16px 0;padding-bottom:12px;border-bottom:1px solid #1f2937}
+  .deputy-nav a,.deputy-nav button{color:#fde68a;background:transparent;border:0;padding:0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+  .deputy-nav form{margin:0}
+  .deputy-nav a[aria-current="page"]{text-decoration-thickness:3px}
+  label{display:block;margin-top:12px;font-weight:600}
+  input[type="text"],input[type="date"],select{width:100%;box-sizing:border-box;margin-top:.25rem;padding:.45rem .55rem;border-radius:.4rem;border:1px solid #334155;background:#f8fafc;color:#0f172a;font:inherit}
+  .check{display:flex;gap:.6rem;align-items:flex-start;margin-top:16px}
+  .check input{width:auto;margin-top:.2rem}
+  .check label{margin:0}
+  .help,.notice{margin:.25rem 0 0 0}
+  .notice{margin:0 0 16px 0;padding:.6rem .7rem;border:1px solid #334155;border-radius:.5rem}
+  .field-error,.form-error{font-weight:700;margin:.35rem 0 0 0;padding:.25rem .4rem;border:2px solid #111827;background:#f8fafc;color:#111827}
+  .form-errors{list-style:none;padding:0;margin:0 0 12px 0}
+  table{width:100%;border-collapse:collapse;margin:8px 0 16px 0}
+  th,td{text-align:left;padding:.45rem .35rem;border-bottom:1px solid #334155;vertical-align:top}
+  td a{color:#fde68a;text-decoration:underline}
+  .pager a{margin-right:.8rem}
+</style>
+{% endblock %}
+{% block content %}
+<nav class="deputy-nav" aria-label="Deputy">
+  <a href="{% url 'deputy:landing' %}"{% if request.resolver_match.url_name == 'landing' %} aria-current="page"{% endif %}>Console</a>
+  <a href="{% url 'deputy:register' %}"{% if request.resolver_match.url_name == 'register' %} aria-current="page"{% endif %}>Register</a>
+  <a href="{% url 'deputy:class_lists' %}"{% if request.resolver_match.url_name == 'class_lists' %} aria-current="page"{% endif %}>Class lists</a>
+  <a href="{% url 'deputy:boarders' %}"{% if request.resolver_match.url_name == 'boarders' %} aria-current="page"{% endif %}>Boarders</a>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Log out</button>
+  </form>
+</nav>
+{% block deputy %}{% endblock %}
+{% endblock %}

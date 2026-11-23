@@ -4,6 +4,7 @@ from core.redirects import post_login_redirect
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('deputy/', include('core.deputy_urls')),
     path('', include('core.urls')),
     # Auth flows
     path('accounts/profile/', post_login_redirect, name='account_profile'),

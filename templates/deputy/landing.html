@@ -1,0 +1,9 @@
+{% extends "deputy/layout.html" %}
+{% block deputy %}
+<h1>Deputy console</h1>
+<p>Active students: {{ active_count }}</p>
+<p>Boarders: {{ boarder_count }}</p>
+<p><a class="action" href="{% url 'deputy:register' %}">Register a student</a></p>
+<p><a class="action" href="{% url 'deputy:class_lists' %}">Class lists</a></p>
+<p><a class="action" href="{% url 'deputy:boarders' %}">Boarders</a></p>
+{% endblock %}

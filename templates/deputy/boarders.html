@@ -1,0 +1,39 @@
+{% extends "deputy/layout.html" %}
+{% block deputy %}
+<h1>Boarders</h1>
+<p>Active boarding students, grouped by class.</p>
+{% if page_obj.paginator.count == 0 %}
+  <p>No active boarders.</p>
+{% else %}
+  {% regroup page_obj.object_list by enrollment_class as class_groups %}
+  {% for group in class_groups %}
+    <h2>{% if group.grouper %}{{ group.grouper.name }}{% else %}No class{% endif %}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Admission number</th>
+          <th scope="col">Name</th>
+          <th scope="col">Class</th>
+          <th scope="col">Day or boarding</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in group.list %}
+          {% include "deputy/_student_row.html" %}
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endfor %}
+  {% if page_obj.paginator.num_pages > 1 %}
+    <p>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+    <p class="pager">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Next</a>
+      {% endif %}
+    </p>
+  {% endif %}
+{% endif %}
+{% endblock %}

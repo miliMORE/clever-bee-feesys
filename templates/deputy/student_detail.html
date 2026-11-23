@@ -1,0 +1,5 @@
+{% extends "deputy/layout.html" %}
+{% block deputy %}
+<h1>Student {{ student.admission_no }}</h1>
+<p>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</p>
+{% endblock %}
