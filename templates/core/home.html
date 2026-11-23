@@ -6,9 +6,13 @@
 {% endblock %}
 {% block content %}
   {% if user.is_authenticated %}
-    {% if user.is_staff %}
+    {% if user.profile.role == 'DIRECTOR' %}
       <a class="action" href="{% url 'admin:index' %}">Dashboard</a>
-    {% else %}
+    {% endif %}
+    {% if user.profile.role == 'DIRECTOR' or user.profile.role == 'DEPUTY' %}
+      <a class="action" href="/deputy/">Deputy console</a>
+    {% endif %}
+    {% if user.profile.role != 'DIRECTOR' and user.profile.role != 'DEPUTY' %}
       <a class="action" href="{% url 'home' %}">Dashboard</a>
     {% endif %}
   {% else %}

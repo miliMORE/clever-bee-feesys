@@ -98,7 +98,7 @@ class CreateDemoUsersTests(TestCase):
 
 class HomePageTests(TestCase):
     def test_anonymous_home_has_login_link(self):
-        response = self.client.get('/')
+        response = self.client.get('/', secure=True)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Clever Bee Academy Fees System')
         self.assertContains(response, 'cba-logo.png')
@@ -106,6 +106,7 @@ class HomePageTests(TestCase):
         self.assertContains(response, 'Log in')
         self.assertNotContains(response, 'Blueprint-compliant M2 build is installed.')
         self.assertNotContains(response, 'Dashboard')
+        self.assertNotContains(response, 'Deputy console')
 
     def test_staff_home_links_to_dashboard(self):
         user = get_user_model().objects.create_user(
@@ -114,11 +115,27 @@ class HomePageTests(TestCase):
         )
         UserProfile.objects.create(user=user, role='DIRECTOR')
         self.client.force_login(user)
-        response = self.client.get('/')
+        response = self.client.get('/', secure=True)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'href="/admin/"')
         self.assertContains(response, 'Dashboard')
+        self.assertContains(response, 'href="/deputy/"')
+        self.assertContains(response, 'Deputy console')
         self.assertNotContains(response, '/accounts/login/')
+
+    def test_deputy_home_links_to_deputy_console(self):
+        user = get_user_model().objects.create_user(
+            username='deputy_fake',
+            password='deputy-pass',
+        )
+        UserProfile.objects.create(user=user, role='DEPUTY')
+        self.client.force_login(user)
+        response = self.client.get('/', secure=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'href="/deputy/"')
+        self.assertContains(response, 'Deputy console')
+        self.assertNotContains(response, '/accounts/login/')
+        self.assertNotContains(response, '/admin/')
 
     def test_nonstaff_home_links_to_home_dashboard(self):
         user = get_user_model().objects.create_user(
@@ -127,12 +144,13 @@ class HomePageTests(TestCase):
             is_staff=False,
         )
         self.client.force_login(user)
-        response = self.client.get('/')
+        response = self.client.get('/', secure=True)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'href="/"')
         self.assertContains(response, 'Dashboard')
         self.assertNotContains(response, '/accounts/login/')
         self.assertNotContains(response, '/admin/')
+        self.assertNotContains(response, 'Deputy console')
 
 
 class HealthzTests(TestCase):
