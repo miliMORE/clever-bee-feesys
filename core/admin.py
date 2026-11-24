@@ -25,6 +25,10 @@ class StudentAdmin(admin.ModelAdmin):
     # The enrolment year is copied from the term on save.
     readonly_fields = ('year_enrolled',)
 
+    def has_delete_permission(self, request, obj=None):
+        # Leavers stay in the table. Admin has no delete action for a student.
+        return False
+
 @admin.register(models.FeeStructure)
 class FeeStructureAdmin(admin.ModelAdmin):
     list_display = ('term','class_level','boarding_status','amount_kes')

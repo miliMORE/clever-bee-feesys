@@ -14,6 +14,7 @@ from django.forms.models import construct_instance
 from django.utils import timezone
 
 from core.models import ClassLevel, Student, Term
+from core.services.admissions import leave_problems
 from core.services.masking import identifier_for_role
 from core.services.phones import PhoneError, normalize_phone
 
@@ -52,6 +53,19 @@ def age_in_years(dob, today):
     if (today.month, today.day) < (dob.month, dob.day):
         years -= 1
     return years
+
+
+class QuietChoiceField(forms.ChoiceField):
+    """Choice errors name the rule, not the value that was submitted."""
+
+    def validate(self, value):
+        if value in self.empty_values and self.required:
+            raise ValidationError(self.error_messages['required'], code='required')
+        if value not in self.empty_values and not self.valid_value(value):
+            raise ValidationError(
+                self.error_messages['invalid_choice'],
+                code='invalid_choice',
+            )
 
 
 class QuietModelChoiceField(forms.ModelChoiceField):
@@ -351,3 +365,55 @@ class StudentEditForm(StudentRegistrationForm):
         raise RuntimeError('Update students with update_student.')
 
     save.alters_data = True
+
+
+class StudentLeaveForm(forms.Form):
+    """Confirm a leave. The view calls mark_student_left. Nothing is deleted."""
+
+    status = QuietChoiceField(
+        label='Status',
+        choices=[
+            ('', 'Choose transferred or alumni'),
+            ('TRANSFERRED', 'Transferred'),
+            ('ALUMNI', 'Alumni'),
+        ],
+        error_messages={
+            'required': 'Choose transferred or alumni.',
+            'invalid_choice': 'Status must be Transferred or Alumni.',
+        },
+    )
+    left_on = forms.DateField(
+        label='Left on',
+        required=True,
+        input_formats=['%Y-%m-%d'],
+        widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
+        help_text=(
+            'Required. Not a future date, and not before the enrolment '
+            'term started when that date is known.'
+        ),
+        error_messages={
+            'required': 'Left on is required.',
+            'invalid': 'Enter a valid date.',
+        },
+    )
+
+    def __init__(self, *args, student=None, **kwargs):
+        self.student = student
+        super().__init__(*args, **kwargs)
+        self.fields['left_on'].input_formats = ['%Y-%m-%d']
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.errors:
+            return cleaned
+        problems = leave_problems(
+            self.student,
+            cleaned.get('status'),
+            cleaned.get('left_on'),
+        )
+        for field, message in problems.items():
+            if field == 'student':
+                self.add_error(None, message)
+            else:
+                self.add_error(field, message)
+        return cleaned

@@ -2,7 +2,14 @@
 {% block deputy %}
 <h1>Student {{ student.admission_no }}</h1>
 <p>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</p>
-<p><a class="action" href="{% url 'deputy:student_edit' student.id %}">Edit student</a></p>
+{% if student.status == "ACTIVE" %}
+<p class="actions">
+  <a class="action" href="{% url 'deputy:student_edit' student.id %}">Edit student</a>
+  <a class="action" href="{% url 'deputy:student_leave' student.id %}">Mark as left</a>
+</p>
+{% else %}
+<p class="notice">This student has left. The record is kept and is not edited here.</p>
+{% endif %}
 <dl>
   <dt>Admission number</dt>
   <dd>{{ student.admission_no }}</dd>

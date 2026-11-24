@@ -4,7 +4,7 @@
 
 Django fee management system for **Clever Bee Academy** (Kenya). Tracks students, term fee structures, payments, ledger entries, bank/M-Pesa import batches, expenses, and budgets — with role-based staff access.
 
-**Current milestone:** M4 (deputy console) in progress, not built yet. See `PROJECT_STATE.md`.
+**Current milestone:** M4 (deputy console) is built on branch `feat/m4-deputy-console` and is awaiting Collo's verification. See `PROJECT_STATE.md`.
 
 ## Stack
 
@@ -38,6 +38,28 @@ Demo logins (default password `ChangeMe123!`): `director`, `head`, `deputy`, `ca
 - Login: `/accounts/login/`
 - Staff redirect toward `/admin/` after login
 - Edit-limit scaffolding exists (`core/services/edit_limits.py`) but is not fully wired yet
+
+## Deputy console
+
+Deputy heads and the director use `/deputy/`. Head teachers, cashiers, and anyone without a role do not.
+
+Pages:
+
+- `/deputy/` — counts of active students and boarders
+- `/deputy/register/` — register a student; the admission number is assigned here
+- `/deputy/class-lists/` — active students in one class
+- `/deputy/boarders/` — active boarders
+- `/deputy/students/<uuid>/` — one student
+- `/deputy/students/<uuid>/edit/` — change an active student's details
+- `/deputy/students/<uuid>/leave/` — mark an active student as transferred or alumni
+
+Privacy:
+
+- Birth certificate numbers and UPI are masked for a deputy. The director sees the full values on the student page. A deputy's edit form does not prefill those two fields.
+- Class lists and the boarders list do not show phone, date of birth, residence, birth certificate, or UPI.
+- There is no export.
+- Leavers are kept. Marking a student as left sets the status and the left-on date. The row is not deleted. The student drops off class lists and the boarders list. The student page remains, and a leaver is not edited here.
+- Use fake data only until the real-student gate in the privacy review is cleared.
 
 ## Setup
 
@@ -89,10 +111,10 @@ WhiteNoise serves the collected static files. `staticfiles/` is gitignored.
 feesys/     Django project settings
 core/       models, admin, auth bootstrap, services, views
 fixtures/   JSON fixtures
-templates/  registration + admin branding
+templates/  registration, deputy console, admin branding
 scripts/    helper scripts
 ```
 
 ## Status / roadmap notes
 
-Milestones documented in-repo: `docs/history/M2_README.md` (domain skeleton), `docs/history/M3_README.txt` / `docs/history/M3B_README.txt` (auth & UX). Do not invent unbuilt M4+ features — see `PROJECT_STATE.md`.
+Milestones documented in-repo: `docs/history/M2_README.md` (domain skeleton), `docs/history/M3_README.txt` / `docs/history/M3B_README.txt` (auth & UX). M4 is built on branch `feat/m4-deputy-console` and is awaiting Collo's verification. Do not proceed to M5 until `PROJECT_STATE.md` says M4 is verified.

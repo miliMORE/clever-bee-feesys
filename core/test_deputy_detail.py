@@ -178,6 +178,11 @@ class DeputyDetailMaskTests(DetailFixture, TestCase):
         self.student.left_on = date(2026, 3, 4)
         self.student.save(update_fields=['status', 'left_on'])
 
+    def _make_active(self):
+        self.student.status = 'ACTIVE'
+        self.student.left_on = None
+        self.student.save(update_fields=['status', 'left_on'])
+
     def test_deputy_sees_masks_phone_and_private_fields_on_detail_only(self):
         detail = self.client.get(self._detail(), secure=True)
         self.assertEqual(detail.status_code, 200)
@@ -186,7 +191,26 @@ class DeputyDetailMaskTests(DetailFixture, TestCase):
         self.assertContains(detail, f'<dd>{_mask(UPI)}</dd>')
         self.assertNotContains(detail, BIRTH)
         self.assertNotContains(detail, UPI)
-        self.assertContains(detail, f'href="{self._edit()}"')
+        self.assertContains(
+            detail,
+            'This student has left. The record is kept and is not edited here.',
+        )
+        self.assertNotContains(detail, 'Edit student')
+        self.assertNotContains(detail, 'Mark as left')
+
+        blocked = self.client.get(self._edit(), secure=True)
+        self.assertEqual(blocked.status_code, 302)
+        self.assertEqual(blocked.url, self._detail())
+        followed = self.client.get(blocked.url, secure=True)
+        self.assertContains(
+            followed,
+            '<li class="message">This student has left. The record is kept and is not edited here.</li>',
+        )
+
+        self._make_active()
+        active = self.client.get(self._detail(), secure=True)
+        self.assertContains(active, f'href="{self._edit()}"')
+        self.assertContains(active, 'Mark as left')
 
         edit = self.client.get(self._edit(), secure=True)
         self.assertEqual(edit.status_code, 200)
@@ -231,13 +255,17 @@ class DeputyDetailMaskTests(DetailFixture, TestCase):
         self._assert_detail_fields(detail)
         self.assertContains(detail, f'<dd>{BIRTH}</dd>')
         self.assertContains(detail, f'<dd>{UPI}</dd>')
+        self.assertNotContains(detail, 'Edit student')
+        self.assertNotContains(detail, 'Mark as left')
 
+        self._make_active()
         edit = self.client.get(self._edit(), secure=True)
         self.assertContains(edit, f'value="{BIRTH}"')
         self.assertContains(edit, f'value="{UPI}"')
         self.assertNotContains(edit, 'Leave blank to keep it.')
 
     def test_validation_error_does_not_put_the_stored_identifier_back(self):
+        self._make_active()
         response = self.client.post(
             self._edit(),
             self._data(contact1='12345', birth_cert_no='', upi=''),

@@ -1,4 +1,4 @@
-"""Allocate admission numbers, register a student, and save later edits.
+"""Allocate admission numbers, register a student, save edits, and record a leave.
 
 Numbers look like YYYY-0001. YYYY is the enrolment term's academic year.
 The next number is one more than the highest existing number for that year
@@ -10,6 +10,7 @@ back and the save is tried again, up to three times.
 """
 
 import re
+from datetime import date, datetime
 
 from django.db import IntegrityError, transaction
 
@@ -80,7 +81,7 @@ BLANK_TEXT_FIELDS = frozenset({
 })
 
 # The edit form may change these. Admission, enrolment, consent, and
-# leaving are refused here. The leaver flow is separate.
+# leaving are refused here. Leaving is mark_student_left.
 EDITABLE_FIELDS = frozenset({
     'first_name',
     'middle_name',
@@ -222,9 +223,10 @@ def update_student(actor, student, ip=None, **changes):
     """Save one student's edits and write STUDENT_UPDATE.
 
     The student row and the audit row are written in one transaction.
-    Sensitive values are named in the audit row and are not copied into it.
-    Returns True when a row was written. Returns False when nothing changed:
-    the student is not saved and no audit row is written.
+    Only an active student can be edited. Sensitive values are named in the
+    audit row and are not copied into it. Returns True when a row was written.
+    Returns False when nothing changed: the student is not saved and no audit
+    row is written.
     """
     if actor is None or not getattr(actor, 'pk', None):
         raise AdmissionError('A signed-in user is required to update a student.')
@@ -255,6 +257,8 @@ def update_student(actor, student, ip=None, **changes):
         # The edit form may already have copied new values onto this object.
         # Compare against the stored row.
         student.refresh_from_db()
+        if student.status != 'ACTIVE':
+            raise AdmissionError('Only an active student can be edited.')
         plain = []
         sensitive = []
         change_map = {}
@@ -290,6 +294,99 @@ def update_student(actor, student, ip=None, **changes):
             meta=meta,
         )
     return True
+
+
+LEAVE_STATUSES = frozenset({'TRANSFERRED', 'ALUMNI'})
+
+
+def leave_problems(student, status, left_on):
+    """Return field errors for a leave. Empty when the values are allowed.
+
+    Keys are 'student', 'status', and 'left_on'. This does not lock the row
+    and does not write. mark_student_left checks again inside its transaction.
+    """
+    problems = {}
+    if (
+        student is not None
+        and getattr(student, 'pk', None)
+        and student.status != 'ACTIVE'
+    ):
+        problems['student'] = 'Only an active student can be marked as left.'
+    if status not in LEAVE_STATUSES:
+        problems['status'] = 'Status must be Transferred or Alumni.'
+    if isinstance(left_on, datetime) or not isinstance(left_on, date):
+        problems['left_on'] = 'Left on is required.'
+    else:
+        # Imported here so this module does not depend on the form at import.
+        from core.forms import nairobi_today
+        if left_on > nairobi_today():
+            problems['left_on'] = 'Left on cannot be in the future.'
+        else:
+            start = _enrolment_start(student)
+            if start is not None and left_on < start:
+                problems['left_on'] = (
+                    'Left on cannot be before the enrolment term started.'
+                )
+    return problems
+
+
+def mark_student_left(actor, student, status, left_on, ip=None):
+    """Mark an active student as transferred or alumni.
+
+    The student row and one STUDENT_LEAVE audit row are written in the same
+    transaction. The row is not deleted. A student who is not active is
+    refused, so a leave cannot be applied twice.
+    """
+    if actor is None or not getattr(actor, 'pk', None):
+        raise AdmissionError(
+            'A signed-in user is required to mark a student as left.'
+        )
+    if student is None or not getattr(student, 'pk', None):
+        raise AdmissionError('A saved student is required.')
+    _raise_leave_problems(leave_problems(student, status, left_on))
+    with transaction.atomic():
+        try:
+            current = Student.objects.select_for_update().get(pk=student.pk)
+        except Student.DoesNotExist:
+            raise AdmissionError('A saved student is required.') from None
+        _raise_leave_problems(leave_problems(current, status, left_on))
+        before = current.status
+        current.status = status
+        current.left_on = left_on
+        current.save(update_fields=['status', 'left_on'])
+        meta = {
+            'student_id': str(current.id),
+            'admission_no': current.admission_no,
+            'role': user_role(actor),
+            'status': [before, status],
+            'left_on': left_on.isoformat(),
+        }
+        if ip:
+            meta['ip'] = str(ip)[:64]
+        AuditLog.objects.create(
+            actor=actor,
+            action='STUDENT_LEAVE',
+            entity='student',
+            entity_id=str(current.id),
+            meta=meta,
+        )
+    student.status = status
+    student.left_on = left_on
+    return student
+
+
+def _enrolment_start(student):
+    if student is None or not getattr(student, 'term_enrolled_id', None):
+        return None
+    term = student.term_enrolled
+    if term is None:
+        return None
+    return term.start_date
+
+
+def _raise_leave_problems(problems):
+    if problems:
+        raise AdmissionError(next(iter(problems.values())))
 
 
 def _is_admission_collision(exc):

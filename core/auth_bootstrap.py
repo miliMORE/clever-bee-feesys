@@ -5,7 +5,8 @@ from django.db import transaction
 GROUP_RULES = {
     'DEPUTY': [
         # View only. New students are registered through the deputy console,
-        # which numbers them and writes the audit log. Admin add/change is closed.
+        # which numbers them and writes the audit log. Admin add, change,
+        # and delete are closed. Leaver records are kept.
         ('core', 'student', ['view']),
         ('core', 'classlevel', ['view']),
         ('core', 'term', ['view']),

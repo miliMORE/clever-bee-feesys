@@ -1,0 +1,28 @@
+{% extends "deputy/layout.html" %}
+{% block deputy %}
+<h1>Mark {{ student.admission_no }} as left</h1>
+<p>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</p>
+<p>{% if student.enrollment_class %}{{ student.enrollment_class }}{% else %}No class{% endif %}</p>
+<p><a href="{% url 'deputy:student' student.id %}">Back to student</a></p>
+{% if form %}
+  <p class="notice">This keeps the student on file. They leave the class lists and the boarders list. There is no undo on this page.</p>
+  <form method="post" action="{% url 'deputy:student_leave' student.id %}" autocomplete="off">
+    {% csrf_token %}
+    {% if form.errors %}
+      <p class="form-error">Error: Please correct the fields below.</p>
+    {% endif %}
+    {% if form.non_field_errors %}
+      <ul class="form-errors">
+        {% for error in form.non_field_errors %}
+          <li class="form-error">Error: {{ error }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% include "deputy/_field.html" with field=form.status %}
+    {% include "deputy/_field.html" with field=form.left_on %}
+    <button type="submit" class="action">Mark as left</button>
+  </form>
+{% else %}
+  <p class="notice">This student has already left. The record is kept.</p>
+{% endif %}
+{% endblock %}

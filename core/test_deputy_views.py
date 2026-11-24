@@ -793,6 +793,7 @@ class DeputyListTests(DeputyFixture, TestCase):
             '/deputy/boarders/',
             f'/deputy/students/{Student.objects.get().id}/',
             f'/deputy/students/{Student.objects.get().id}/edit/',
+            f'/deputy/students/{Student.objects.get().id}/leave/',
         ]
         for url in urls:
             response = self.client.get(url, secure=True)

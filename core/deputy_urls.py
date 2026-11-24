@@ -12,4 +12,5 @@ urlpatterns = [
     path('boarders/', deputy_views.boarders, name='boarders'),
     path('students/<uuid:student_id>/', deputy_views.student_detail, name='student'),
     path('students/<uuid:student_id>/edit/', deputy_views.edit_student, name='student_edit'),
+    path('students/<uuid:student_id>/leave/', deputy_views.leave_student, name='student_leave'),
 ]
