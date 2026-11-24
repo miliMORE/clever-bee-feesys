@@ -1,7 +1,9 @@
-"""Deputy and director pages for registration and class lists.
+"""Deputy and director pages for registration, lists, and one student.
 
 A student is identified by admission number or uuid. Names, phones, and
-UPI are not put in the path or the query string.
+UPI are not put in the path or the query string. Birth certificate and
+UPI on the detail page go through identifier_for_role. A deputy's edit
+form does not prefill those two values.
 """
 
 import uuid
@@ -13,10 +15,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 from django.contrib import messages
 
-from core.decorators import deputy_required
-from core.forms import DUPLICATE_MESSAGE, StudentRegistrationForm, nairobi_today
+from core.decorators import deputy_required, role_required, user_role
+from core.forms import (
+    DUPLICATE_MESSAGE,
+    StudentEditForm,
+    StudentRegistrationForm,
+    nairobi_today,
+)
 from core.models import ClassLevel, Student
-from core.services.admissions import AdmissionError, create_student
+from core.services.admissions import AdmissionError, create_student, update_student
+from core.services.masking import identifier_for_role
 
 PAGE_SIZE = 50
 _CHOOSE_CLASS = 'Choose a class from the list.'
@@ -103,12 +111,61 @@ def boarders(request):
     return render(request, 'deputy/boarders.html', {'page_obj': page})
 
 
-@deputy_required
+@role_required('DEPUTY', 'DIRECTOR', audit_denied='deputy')
 @require_safe
 def student_detail(request, student_id):
-    """Placeholder until the full student page is built. Admission number and name."""
-    student = get_object_or_404(Student, pk=student_id)
-    return render(request, 'deputy/student_detail.html', {'student': student})
+    """One student. Birth certificate and UPI are already masked for the role."""
+    student = get_object_or_404(_student_queryset(), pk=student_id)
+    role = user_role(request.user)
+    return render(request, 'deputy/student_detail.html', {
+        'student': student,
+        'birth_cert_display': identifier_for_role(student.birth_cert_no, role),
+        'upi_display': identifier_for_role(student.upi, role),
+    })
+
+
+@role_required('DEPUTY', 'DIRECTOR', audit_denied='deputy')
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def edit_student(request, student_id):
+    """Edit details. Admission, enrolment, consent, and leaving are not here."""
+    student = get_object_or_404(_student_queryset(), pk=student_id)
+    role = user_role(request.user)
+    if request.method == 'POST':
+        form = StudentEditForm(request.POST, instance=student, role=role)
+        if form.is_valid():
+            try:
+                saved = update_student(
+                    actor=request.user,
+                    student=student,
+                    ip=request.META.get('REMOTE_ADDR'),
+                    **form.update_kwargs(),
+                )
+            except AdmissionError as exc:
+                form.add_error(None, str(exc))
+            except IntegrityError:
+                form.add_error(None, DUPLICATE_MESSAGE)
+            else:
+                if saved:
+                    messages.success(request, 'Saved.')
+                else:
+                    messages.info(request, 'No changes.')
+                return redirect('deputy:student', student_id=student.id)
+    else:
+        form = StudentEditForm(instance=student, role=role)
+    return render(request, 'deputy/student_edit.html', {
+        'form': form,
+        'student': student,
+    })
+
+
+def _student_queryset():
+    return Student.objects.select_related(
+        'enrollment_class',
+        'year_enrolled',
+        'term_enrolled',
+        'term_enrolled__year',
+        'consent_recorded_by',
+    )
 
 
 def _class_from_request(request):

@@ -319,12 +319,12 @@ class DeputyRegisterTests(DeputyFixture, TestCase):
         )
         self.assertContains(detail, 'Testa')
         self.assertContains(detail, 'Middlename')
-        self.assertNotContains(detail, '+254700000000')
+        self.assertContains(detail, '+254700000000')
         self.assertNotContains(detail, '07 0000-0000')
         self.assertNotContains(detail, 'FAKE-BC-0001')
         self.assertNotContains(detail, 'FAKE-UPI-0001')
-        self.assertNotContains(detail, 'Fake Estate')
-        self.assertNotContains(detail, '2018-01-15')
+        self.assertContains(detail, 'Fake Estate')
+        self.assertContains(detail, '2018-01-15')
 
         log = AuditLog.objects.get(action='STUDENT_CREATE')
         payload = json.dumps(log.meta)
@@ -792,6 +792,7 @@ class DeputyListTests(DeputyFixture, TestCase):
             f'/deputy/class-lists/?class={self.grade.id}',
             '/deputy/boarders/',
             f'/deputy/students/{Student.objects.get().id}/',
+            f'/deputy/students/{Student.objects.get().id}/edit/',
         ]
         for url in urls:
             response = self.client.get(url, secure=True)

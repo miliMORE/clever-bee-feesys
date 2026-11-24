@@ -1,7 +1,8 @@
-"""Registration form for the deputy console.
+"""Registration and edit forms for the deputy console.
 
-Saving goes through create_student. This form does not assign an admission
-number or an enrolment year, and it does not write the audit row.
+Saving a new student goes through create_student. Saving changes goes
+through update_student. These forms do not assign an admission number or
+an enrolment year, and they do not write the audit row.
 """
 
 from datetime import date
@@ -13,6 +14,7 @@ from django.forms.models import construct_instance
 from django.utils import timezone
 
 from core.models import ClassLevel, Student, Term
+from core.services.masking import identifier_for_role
 from core.services.phones import PhoneError, normalize_phone
 
 DUPLICATE_MESSAGE = (
@@ -131,32 +133,36 @@ class StudentRegistrationForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['dob'].required = True
-        self.fields['dob'].input_formats = ['%Y-%m-%d']
-        self.fields['enrollment_class'].required = True
-        self.fields['enrollment_class'].queryset = ClassLevel.objects.all()
-        self.fields['enrollment_class'].empty_label = 'Choose a class'
-        self.fields['enrollment_class'].error_messages.update({
-            'required': 'This field is required.',
-            'invalid_choice': 'Select a class from the list.',
-        })
-        self.fields['term_enrolled'].required = True
-        self.fields['term_enrolled'].queryset = Term.objects.select_related('year')
-        self.fields['term_enrolled'].empty_label = 'Choose a term'
-        self.fields['term_enrolled'].error_messages.update({
-            'required': 'This field is required.',
-            'invalid_choice': 'Select a term from the list.',
-        })
-        self.fields['boarding_status'].required = True
-        self.fields['boarding_status'].choices = [
-            ('', 'Choose day or boarding'),
-            *Student.BOARDING,
-        ]
-        self.fields['boarding_status'].initial = ''
-        self.fields['boarding_status'].error_messages.update({
-            'required': 'This field is required.',
-            'invalid_choice': 'Select day or boarding.',
-        })
+        if 'dob' in self.fields:
+            self.fields['dob'].required = True
+            self.fields['dob'].input_formats = ['%Y-%m-%d']
+        if 'enrollment_class' in self.fields:
+            self.fields['enrollment_class'].required = True
+            self.fields['enrollment_class'].queryset = ClassLevel.objects.all()
+            self.fields['enrollment_class'].empty_label = 'Choose a class'
+            self.fields['enrollment_class'].error_messages.update({
+                'required': 'This field is required.',
+                'invalid_choice': 'Select a class from the list.',
+            })
+        if 'term_enrolled' in self.fields:
+            self.fields['term_enrolled'].required = True
+            self.fields['term_enrolled'].queryset = Term.objects.select_related('year')
+            self.fields['term_enrolled'].empty_label = 'Choose a term'
+            self.fields['term_enrolled'].error_messages.update({
+                'required': 'This field is required.',
+                'invalid_choice': 'Select a term from the list.',
+            })
+        if 'boarding_status' in self.fields:
+            self.fields['boarding_status'].required = True
+            self.fields['boarding_status'].choices = [
+                ('', 'Choose day or boarding'),
+                *Student.BOARDING,
+            ]
+            self.fields['boarding_status'].initial = ''
+            self.fields['boarding_status'].error_messages.update({
+                'required': 'This field is required.',
+                'invalid_choice': 'Select day or boarding.',
+            })
 
     def clean_dob(self):
         dob = self.cleaned_data.get('dob')
@@ -260,3 +266,88 @@ class StudentRegistrationForm(forms.ModelForm):
         ).exists():
             return True
         return False
+
+
+class StudentEditForm(StudentRegistrationForm):
+    """Change a student's details. Enrolment, consent, and leaving stay put.
+
+    A deputy's birth certificate and UPI inputs start empty. The masked
+    value is help text. A blank submission keeps the stored value, so the
+    full value is never sent back in the page.
+    """
+
+    guardian_consent_recorded = None
+
+    class Meta(StudentRegistrationForm.Meta):
+        fields = [
+            'first_name',
+            'middle_name',
+            'last_name',
+            'dob',
+            'enrollment_class',
+            'boarding_status',
+            'contact1',
+            'father_name',
+            'mother_name',
+            'guardian_name',
+            'guardian_relationship',
+            'birth_cert_no',
+            'upi',
+            'residence',
+        ]
+
+    def __init__(self, *args, role=None, **kwargs):
+        self.editor_role = role
+        super().__init__(*args, **kwargs)
+        # Taken before a later clean copies submitted values onto the instance.
+        self._stored_identifiers = {
+            name: (getattr(self.instance, name, '') or '')
+            for name in ('birth_cert_no', 'upi')
+        }
+        if self.editor_role != 'DIRECTOR':
+            self._blank_identifiers()
+
+    def _blank_identifiers(self):
+        for name in ('birth_cert_no', 'upi'):
+            field = self.fields[name]
+            masked = identifier_for_role(
+                self._stored_identifiers[name],
+                self.editor_role or 'DEPUTY',
+            )
+            # Empty initial so the rendered input does not contain the full value.
+            field.initial = ''
+            self.initial[name] = ''
+            if masked:
+                field.help_text = (
+                    f'Current value {masked}. Leave blank to keep it.'
+                )
+            else:
+                field.help_text = 'Leave blank to keep the current value.'
+
+    def clean_birth_cert_no(self):
+        return self._identifier('birth_cert_no')
+
+    def clean_upi(self):
+        return self._identifier('upi')
+
+    def _identifier(self, name):
+        value = self.cleaned_data.get(name) or ''
+        if isinstance(value, str):
+            value = value.strip()
+        else:
+            value = str(value).strip()
+        if self.editor_role != 'DIRECTOR' and value == '':
+            current = self._stored_identifiers.get(name, '') or ''
+            if isinstance(current, str):
+                return current.strip()
+            return current
+        return value
+
+    def update_kwargs(self):
+        """Values for update_student. Locked fields are not included."""
+        return self.registration_kwargs()
+
+    def save(self, commit=True):
+        raise RuntimeError('Update students with update_student.')
+
+    save.alters_data = True

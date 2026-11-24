@@ -1,4 +1,4 @@
-"""Allocate admission numbers and register a student.
+"""Allocate admission numbers, register a student, and save later edits.
 
 Numbers look like YYYY-0001. YYYY is the enrolment term's academic year.
 The next number is one more than the highest existing number for that year
@@ -78,6 +78,36 @@ BLANK_TEXT_FIELDS = frozenset({
     'contact1',
     'residence',
 })
+
+# The edit form may change these. Admission, enrolment, consent, and
+# leaving are refused here. The leaver flow is separate.
+EDITABLE_FIELDS = frozenset({
+    'first_name',
+    'middle_name',
+    'last_name',
+    'dob',
+    'birth_cert_no',
+    'upi',
+    'father_name',
+    'mother_name',
+    'guardian_name',
+    'guardian_relationship',
+    'contact1',
+    'residence',
+    'enrollment_class',
+    'boarding_status',
+})
+
+LOCKED_EDIT_FIELDS = (
+    'admission_no',
+    'year_enrolled',
+    'term_enrolled',
+    'status',
+    'left_on',
+    'guardian_consent_recorded',
+    'consent_date',
+    'consent_recorded_by',
+)
 
 
 class AdmissionError(Exception):
@@ -188,8 +218,118 @@ def create_student(*, actor, term_enrolled, ip=None, **fields):
     ) from last_collision
 
 
+def update_student(actor, student, ip=None, **changes):
+    """Save one student's edits and write STUDENT_UPDATE.
+
+    The student row and the audit row are written in one transaction.
+    Sensitive values are named in the audit row and are not copied into it.
+    Returns True when a row was written. Returns False when nothing changed:
+    the student is not saved and no audit row is written.
+    """
+    if actor is None or not getattr(actor, 'pk', None):
+        raise AdmissionError('A signed-in user is required to update a student.')
+    if student is None or not getattr(student, 'pk', None):
+        raise AdmissionError('A saved student is required.')
+    if 'class_level' in changes:
+        raise AdmissionError('Use enrollment_class. Student has no class_level field.')
+    locked = [name for name in LOCKED_EDIT_FIELDS if name in changes]
+    if locked:
+        raise AdmissionError(
+            'These fields cannot be changed here: ' + ', '.join(locked)
+        )
+    unknown = sorted(set(changes) - EDITABLE_FIELDS)
+    if unknown:
+        raise AdmissionError('Unknown student field: ' + ', '.join(unknown))
+
+    normalized = {}
+    for key, value in changes.items():
+        if key in TEXT_FIELDS:
+            value = _text(value)
+        normalized[key] = value
+    if 'first_name' in normalized and not normalized['first_name']:
+        raise AdmissionError('First name and last name are required.')
+    if 'last_name' in normalized and not normalized['last_name']:
+        raise AdmissionError('First name and last name are required.')
+
+    with transaction.atomic():
+        # The edit form may already have copied new values onto this object.
+        # Compare against the stored row.
+        student.refresh_from_db()
+        plain = []
+        sensitive = []
+        change_map = {}
+        for key, new in normalized.items():
+            old = _stored(student, key)
+            if _same(key, old, new):
+                continue
+            if key in SENSITIVE_FIELDS:
+                sensitive.append(key)
+                continue
+            plain.append(key)
+            change_map[key] = [_audit_value(key, old), _audit_value(key, new)]
+        if not plain and not sensitive:
+            return False
+        for key, value in normalized.items():
+            setattr(student, key, value)
+        student.save()
+        meta = {
+            'student_id': str(student.id),
+            'admission_no': student.admission_no,
+            'role': user_role(actor),
+            'changed': sorted(plain),
+            'changes': {key: change_map[key] for key in sorted(change_map)},
+            'sensitive_changed': sorted(sensitive),
+        }
+        if ip:
+            meta['ip'] = str(ip)[:64]
+        AuditLog.objects.create(
+            actor=actor,
+            action='STUDENT_UPDATE',
+            entity='student',
+            entity_id=str(student.id),
+            meta=meta,
+        )
+    return True
+
+
 def _is_admission_collision(exc):
     return 'admission_no' in str(exc).lower()
+
+
+def _text(value):
+    if value is None:
+        return ''
+    return str(value).strip()
+
+
+def _class_pk(value):
+    if value is None:
+        return None
+    return getattr(value, 'pk', value)
+
+
+def _stored(student, field):
+    if field == 'enrollment_class':
+        return student.enrollment_class
+    return getattr(student, field)
+
+
+def _same(field, old, new):
+    if field == 'enrollment_class':
+        old_pk = None if old is None else old.pk
+        return old_pk == _class_pk(new)
+    if field == 'dob':
+        return old == new
+    return _text(old) == _text(new)
+
+
+def _audit_value(field, value):
+    """JSON for a non-sensitive field. Sensitive values must not be stored."""
+    if field in SENSITIVE_FIELDS:
+        raise AdmissionError('Sensitive values are not written to the audit log.')
+    if field == 'enrollment_class':
+        return '' if value is None else str(value)
+    return _text(value)
 
 
 def _is_set(value):
