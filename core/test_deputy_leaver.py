@@ -164,7 +164,7 @@ class DeputyLeaverFlowTests(LeaverFixture, TestCase):
                 self.assertEqual(detail.status_code, 200)
                 self.assertContains(
                     detail,
-                    '<li class="message">Marked as left. The record is kept.</li>',
+                    'Marked as left. The record is kept.',
                 )
                 self.assertContains(detail, label)
                 self.assertContains(detail, self.today.isoformat())
@@ -363,9 +363,12 @@ class DeputyLeaverFlowTests(LeaverFixture, TestCase):
         self.assertEqual(edit.status_code, 302)
         self.assertEqual(edit.url, self._detail())
         followed = self.client.get(edit.url, secure=True)
-        self.assertContains(
-            followed,
-            '<li class="message">This student has left. The record is kept and is not edited here.</li>',
+        self.assertContains(followed, 'message-info')
+        self.assertGreaterEqual(
+            followed.content.decode().count(
+                'This student has left. The record is kept and is not edited here.'
+            ),
+            2,
         )
 
         posted = self.client.post(self._edit(), {

@@ -1,8 +1,14 @@
+import re
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.contrib.auth.models import AnonymousUser
+from django.contrib.messages import constants as message_constants
+from django.contrib.messages.storage.fallback import FallbackStorage
+from django.contrib.sessions.backends.db import SessionStore
+from django.template.loader import render_to_string
+from django.test import RequestFactory, TestCase
 
 from core.models import UserProfile
 
@@ -56,6 +62,7 @@ class UiShellTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Error:')
         self.assertContains(response, 'Error: wrong username or password.')
+        self.assertContains(response, 'icon-x-circle')
         self.assertContains(response, 'csrfmiddlewaretoken')
 
     def test_logged_out_page_uses_lockup(self):
@@ -178,3 +185,108 @@ class UiShellTests(TestCase):
                 text = path.read_text(encoding='utf-8')
                 for name in BEE_FILENAMES:
                     self.assertNotIn(name, text, path)
+
+    def test_palette_v2_tokens_and_no_banned_colours(self):
+        banned = (
+            'fbbf24',
+            'eab308',
+            'fde68a',
+            '92400e',
+            'gold',
+            'amber',
+            'yellow',
+        )
+        css_path = Path(settings.BASE_DIR) / 'static' / 'css' / 'app.css'
+        css = css_path.read_text(encoding='utf-8').lower()
+        self.assertIn('--ink: #151b24;', css)
+        self.assertIn('--mist: #e2e8f0;', css)
+        self.assertIn('--paper: #f1f5f9;', css)
+        self.assertNotIn('outline: none', css)
+        self.assertNotIn('outline:none', css)
+        roots = (
+            Path(settings.BASE_DIR) / 'templates',
+            Path(settings.BASE_DIR) / 'static',
+        )
+        for root in roots:
+            for path in root.rglob('*'):
+                if not path.is_file():
+                    continue
+                if path.suffix.lower() not in {'.html', '.css', '.js', '.svg'}:
+                    continue
+                text = path.read_text(encoding='utf-8').lower()
+                for word in banned:
+                    self.assertNotIn(word, text, f'{word} in {path}')
+
+    def test_director_home_has_no_dashboard_button(self):
+        director = self._user('director_palette', 'DIRECTOR')
+        page = self._html('/', director)
+        self.assertNotContains(page, 'Dashboard')
+        self.assertContains(page, 'Deputy console')
+        self.assertContains(page, 'Django admin')
+        self.assertContains(page, 'href="/admin/"')
+        html = page.content.decode()
+        self.assertNotIn('>Dashboard<', html)
+
+    def test_flash_levels_render_word_and_icon(self):
+        request = RequestFactory().get('/accounts/login/')
+        request.user = AnonymousUser()
+        request.session = SessionStore()
+        storage = FallbackStorage(request)
+        request._messages = storage
+        storage.level = message_constants.DEBUG
+        storage.add(message_constants.ERROR, 'The form is incomplete.')
+        storage.add(message_constants.SUCCESS, 'Saved.')
+        storage.add(message_constants.WARNING, 'Check the date.')
+        storage.add(message_constants.INFO, 'Read this note.')
+        storage.add(message_constants.DEBUG, 'Trace detail.')
+        html = render_to_string('base.html', request=request)
+        self.assertIn('class="message-word">Error</span>', html)
+        self.assertIn('icon-x-circle', html)
+        self.assertIn('The form is incomplete.', html)
+        self.assertEqual(html.count('Saved'), 1)
+        self.assertIn('Saved.', html)
+        self.assertNotIn('class="message-word">Saved</span>', html)
+        self.assertIn('icon-check', html)
+        self.assertIn('class="message-word">Warning</span>', html)
+        self.assertIn('icon-triangle', html)
+        self.assertIn('Check the date.', html)
+        self.assertIn('class="message-word">Info</span>', html)
+        self.assertGreaterEqual(html.count('icon-info'), 2)
+        self.assertIn('Read this note.', html)
+        self.assertIn('Trace detail.', html)
+        self.assertIn('message-error', html)
+        self.assertIn('message-success', html)
+        self.assertIn('message-warning', html)
+        self.assertIn('message-info', html)
+
+    def test_register_field_errors_use_error_word_and_aria(self):
+        deputy = self._user('deputy_field_err', 'DEPUTY')
+        self.client.force_login(deputy)
+        response = self.client.post('/deputy/register/', {}, secure=True)
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('Error:', html)
+        self.assertIn('aria-invalid="true"', html)
+        self.assertIn('icon-x-circle', html)
+        described = re.findall(r'aria-describedby="([^"]+)"', html)
+        ids = set(re.findall(r'id="([^"]+)"', html))
+        matched = False
+        for value in described:
+            for token in value.split():
+                if token in ids and token.endswith('-error'):
+                    matched = True
+        self.assertTrue(matched, described)
+
+    def test_menu_panel_holds_user_role_and_logout(self):
+        deputy = self._user('deputy_mobile', 'DEPUTY')
+        response = self._html('/deputy/', deputy)
+        html = response.content.decode()
+        self.assertIn('>Menu</summary>', html)
+        start = html.find('id="menu-panel"')
+        end = html.find('</details>', start)
+        panel = html[start:end]
+        self.assertIn('deputy_mobile', panel)
+        self.assertIn('class="role-badge">Deputy</span>', panel)
+        self.assertIn('Log out', panel)
+        self.assertIn('action="/accounts/logout/"', panel)
+        self.assertIn('csrfmiddlewaretoken', panel)

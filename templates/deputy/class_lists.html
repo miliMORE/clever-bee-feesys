@@ -1,4 +1,5 @@
 {% extends "deputy/layout.html" %}
+{% load ui %}
 {% block deputy %}
 <h1>Class lists</h1>
 <form method="get" action="{% url 'deputy:class_lists' %}">
@@ -12,7 +13,7 @@
   <button type="submit" class="action">Show class</button>
 </form>
 {% if choice_error %}
-  <p class="field-error">Error: {{ choice_error }}</p>
+  <p class="field-error">{% icon "x-circle" %}<span>Error: {{ choice_error }}</span></p>
 {% endif %}
 {% if selected %}
   <p>Showing {{ selected.name }}. Active students only.</p>

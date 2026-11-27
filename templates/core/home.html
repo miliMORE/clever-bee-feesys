@@ -10,7 +10,6 @@
         <h1>Cashier console</h1>
         <p>This console arrives in M5.</p>
       {% elif nav_role == 'DIRECTOR' %}
-        <a class="action" href="{% url 'admin:index' %}">Dashboard</a>
         <a class="action" href="{% url 'deputy:landing' %}">Deputy console</a>
       {% elif nav_role == 'DEPUTY' %}
         <a class="action" href="{% url 'deputy:landing' %}">Deputy console</a>

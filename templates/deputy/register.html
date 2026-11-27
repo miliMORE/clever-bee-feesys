@@ -1,16 +1,17 @@
 {% extends "deputy/layout.html" %}
+{% load ui %}
 {% block deputy %}
 <h1>Register a student</h1>
 <p class="notice">We collect these details only to register your child and manage school fees. Only the deputy head and director can see them.</p>
 <form method="post" action="{% url 'deputy:register' %}" autocomplete="off">
   {% csrf_token %}
   {% if form.errors %}
-    <p class="form-error">Error: Please correct the fields below.</p>
+    <p class="form-error">{% icon "x-circle" %}<span>Error: Please correct the fields below.</span></p>
   {% endif %}
   {% if form.non_field_errors %}
     <ul class="form-errors">
       {% for error in form.non_field_errors %}
-        <li class="form-error">Error: {{ error }}</li>
+        <li class="form-error">{% icon "x-circle" %}<span>Error: {{ error }}</span></li>
       {% endfor %}
     </ul>
   {% endif %}

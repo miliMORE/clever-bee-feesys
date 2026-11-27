@@ -202,9 +202,12 @@ class DeputyDetailMaskTests(DetailFixture, TestCase):
         self.assertEqual(blocked.status_code, 302)
         self.assertEqual(blocked.url, self._detail())
         followed = self.client.get(blocked.url, secure=True)
-        self.assertContains(
-            followed,
-            '<li class="message">This student has left. The record is kept and is not edited here.</li>',
+        self.assertContains(followed, 'message-info')
+        self.assertGreaterEqual(
+            followed.content.decode().count(
+                'This student has left. The record is kept and is not edited here.'
+            ),
+            2,
         )
 
         self._make_active()
@@ -336,7 +339,9 @@ class DeputyEditTests(DetailFixture, TestCase):
         self.assertEqual(self.student.admission_no, '2026-0001')
 
         detail = self.client.get(response.url, secure=True)
-        self.assertContains(detail, '<li class="message">Saved.</li>')
+        self.assertContains(detail, 'Saved.')
+        self.assertEqual(detail.content.decode().count('Saved'), 1)
+        self.assertContains(detail, 'icon-check')
         self.assertContains(detail, f'<dd>{_mask(BIRTH)}</dd>')
         self.assertNotContains(detail, BIRTH)
         self.assertNotContains(detail, UPI)
@@ -506,7 +511,7 @@ class DeputyEditTests(DetailFixture, TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, self._detail())
         detail = self.client.get(response.url, secure=True)
-        self.assertContains(detail, '<li class="message">No changes.</li>')
+        self.assertContains(detail, 'No changes.')
         self.assertFalse(AuditLog.objects.filter(action='STUDENT_UPDATE').exists())
         self.student.refresh_from_db()
         self.assertEqual(self.student.first_name, 'Testa')
@@ -522,7 +527,7 @@ class DeputyEditTests(DetailFixture, TestCase):
         self.assertEqual(again.status_code, 302)
         self.assertFalse(AuditLog.objects.filter(action='STUDENT_UPDATE').exists())
         followed = self.client.get(again.url, secure=True)
-        self.assertContains(followed, '<li class="message">No changes.</li>')
+        self.assertContains(followed, 'No changes.')
 
     def test_edit_reuses_age_and_guardian_rules(self):
         future = self.client.post(

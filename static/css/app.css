@@ -1,13 +1,12 @@
 /* Clever Bee Fees System — design tokens and shell. No framework. */
 :root {
-  --ink: #0F172A;
-  --navy: #1E293B;
-  --gold: #FBBF24;
-  --amber: #92400E;
-  --paper: #F7F5F0;
+  --ink: #151B24;
+  --ink-mid: #1E2632;
+  --paper: #F1F5F9;
   --snow: #FFFFFF;
-  --line: #CBD5E1;
   --mute: #475569;
+  --line: #CBD5E1;
+  --mist: #E2E8F0;
   --maroon: #7F1D1D;
   --info: #1E3A5F;
   --space: 8px;
@@ -53,24 +52,21 @@ a {
   text-decoration: underline;
 }
 
-/* Focus: 3px outline + 2px offset. Amber on Paper/Snow; Gold on Ink/Navy. Never outline: none. */
-a:focus,
-button:focus,
-input:focus,
-select:focus,
-textarea:focus,
-summary:focus {
-  outline: 3px solid var(--amber);
+/* Focus ring follows the surface around the control.
+   Ink on the light pane, including primary buttons.
+   Mist only inside the sidebar and the mobile menu panel. */
+:focus,
+:focus-visible {
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
-.sidebar a:focus,
-.sidebar button:focus,
-.sidebar summary:focus,
-.menu-panel a:focus,
-.menu-panel button:focus,
-.menu-panel summary:focus {
-  outline-color: var(--gold);
+.sidebar :focus,
+.sidebar :focus-visible,
+.menu-panel :focus,
+.menu-panel :focus-visible {
+  outline: 3px solid var(--mist);
+  outline-offset: 2px;
 }
 
 .skip-link {
@@ -84,7 +80,8 @@ summary:focus {
   font-weight: 700;
 }
 
-.skip-link:focus {
+.skip-link:focus,
+.skip-link:focus-visible {
   top: 8px;
 }
 
@@ -110,12 +107,24 @@ summary:focus {
 .sidebar-crest,
 .topbar-crest {
   display: block;
-  width: 52px;
-  height: auto;
+  box-sizing: border-box;
   padding: 2px;
   background: var(--snow);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--mist);
   border-radius: 4px;
+}
+
+.sidebar-crest {
+  width: 52px;
+  height: auto;
+}
+
+.topbar-crest {
+  width: 40px;
+  height: 40px;
+  padding: 1px;
+  object-fit: contain;
+  flex: 0 0 auto;
 }
 
 .wordmark {
@@ -150,12 +159,14 @@ summary:focus {
 }
 
 .role-nav a:hover {
-  background: var(--navy);
+  background: var(--ink-mid);
 }
 
 .role-nav a[aria-current="page"] {
+  background: var(--ink-mid);
   font-weight: 700;
-  border-left-color: var(--gold);
+  color: var(--snow);
+  border-left-color: var(--mist);
 }
 
 .app-main {
@@ -179,16 +190,25 @@ summary:focus {
 .topbar-title {
   margin: 0;
   flex: 1;
+  min-width: 0;
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--ink);
 }
 
-.topbar-user {
+.topbar-user,
+.menu-user {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 16px;
+}
+
+.menu-user {
+  gap: 8px 12px;
+  margin: 0 0 16px 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--mist);
 }
 
 .topbar-name {
@@ -204,6 +224,21 @@ summary:focus {
   font-weight: 700;
 }
 
+.menu-panel .topbar-name,
+.menu-panel .role-badge,
+.menu-panel .button-quiet {
+  color: var(--snow);
+}
+
+.menu-panel .role-badge {
+  border-color: var(--mist);
+  background: transparent;
+}
+
+.menu-panel .button-quiet {
+  background: transparent;
+}
+
 .main-pane {
   box-sizing: border-box;
   width: 100%;
@@ -211,16 +246,20 @@ summary:focus {
   padding: 24px;
 }
 
-#main:focus {
-  outline: 3px solid var(--amber);
-  outline-offset: 2px;
+/* Mobile menu: in-flow without JS; JS adds .is-overlay for a full-height panel. */
+.mobile-menu {
+  flex: 0 0 auto;
 }
 
-/* Mobile menu: in-flow without JS; JS adds .is-overlay for a full-height panel. */
 .mobile-menu summary {
-  display: inline-block;
-  min-height: var(--field-min);
-  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: auto;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
   background: var(--snow);
   color: var(--ink);
   border: 1px solid var(--ink);
@@ -228,6 +267,7 @@ summary:focus {
   font: inherit;
   font-weight: 700;
   line-height: 1.25;
+  white-space: nowrap;
   cursor: pointer;
   list-style: none;
 }
@@ -261,7 +301,7 @@ summary:focus {
   padding: 8px 16px;
   background: var(--snow);
   color: var(--ink);
-  border: 1px solid var(--line);
+  border: 1px solid var(--mute);
   border-radius: 8px;
   font: inherit;
   font-weight: 700;
@@ -281,6 +321,24 @@ summary:focus {
   }
 
   .sidebar {
+    display: none;
+  }
+
+  .topbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .topbar-title {
+    overflow: hidden;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-user {
     display: none;
   }
 }
@@ -334,8 +392,8 @@ a.action {
   min-height: var(--field-min);
   margin-top: 8px;
   padding: 8px 16px;
-  background: var(--gold);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--snow);
   font: inherit;
   font-weight: 700;
   line-height: 1.25;
@@ -363,7 +421,27 @@ a.button-secondary {
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
-  border: 1px solid var(--line);
+  border: 1px solid var(--mute);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.button-caution,
+button.button-caution,
+a.button-caution {
+  display: inline-block;
+  box-sizing: border-box;
+  min-height: var(--field-min);
+  margin-top: 8px;
+  padding: 8px 16px;
+  background: var(--snow);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  border: 2px solid var(--ink);
   border-radius: 8px;
   cursor: pointer;
 }
@@ -391,8 +469,62 @@ button.button-quiet {
   align-items: center;
 }
 
-.actions .action {
+.actions .action,
+.actions .button-caution,
+.actions .button-secondary {
   margin-top: 0;
+}
+
+.icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  vertical-align: -0.125em;
+}
+
+/* Status badges for later steps. The word stays visible at narrow widths. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.badge .icon {
+  width: 12px;
+  height: 12px;
+  margin-top: 0;
+}
+
+.badge-active {
+  background: var(--snow);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+.badge-boarding {
+  background: var(--mist);
+  color: var(--ink);
+  border: 1px solid var(--mute);
+}
+
+.badge-day {
+  background: var(--snow);
+  color: var(--ink);
+  border: 1px solid var(--mute);
+}
+
+.badge-transferred,
+.badge-alumni {
+  background: var(--ink-mid);
+  color: var(--snow);
+  border: 1px solid var(--ink-mid);
 }
 
 /* Forms. Field borders use Mute, never Line. */
@@ -471,18 +603,23 @@ input[type="checkbox"] {
 
 .form-error,
 .field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin: 8px 0 0 0;
   padding: 8px 12px;
   color: var(--maroon);
   font-weight: 700;
   background: var(--snow);
   border: 1px solid var(--maroon);
+  border-left-width: 4px;
   border-radius: 8px;
 }
 
-.form-error::before,
-.field-error::before {
-  content: "✕ ";
+.form-error span,
+.field-error span,
+.message-text {
+  min-width: 0;
 }
 
 .form-errors {
@@ -539,7 +676,7 @@ dd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Flash messages. Keep class names; add a mark without new copy. */
+/* Flash messages. The word and the icon carry the meaning. */
 .messages {
   list-style: none;
   padding: 0;
@@ -547,14 +684,76 @@ dd {
 }
 
 .message {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin: 0 0 8px 0;
   padding: 12px 16px;
   font-weight: 600;
+  color: var(--info);
   background: var(--snow);
   border: 1px solid var(--info);
+  border-left-width: 4px;
   border-radius: var(--radius);
 }
 
-.message::before {
-  content: "✓ ";
+.message-success,
+.message-info {
+  color: var(--info);
+  border-color: var(--info);
+}
+
+.message-error {
+  color: var(--maroon);
+  border-color: var(--maroon);
+}
+
+.message-warning {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.message-word {
+  font-weight: 700;
+}
+
+.message .icon,
+.form-error .icon,
+.field-error .icon {
+  margin-top: 0.15em;
+}
+
+/* Disabled: readable Mute text on Snow, Mute border. Never opacity alone. */
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[disabled],
+.action:disabled,
+.button-secondary:disabled,
+.button-caution:disabled {
+  color: var(--mute);
+  background: var(--snow);
+  border-color: var(--mute);
+  cursor: not-allowed;
+  opacity: 1;
+  -webkit-text-fill-color: var(--mute);
+}
+
+.button-quiet:disabled {
+  color: var(--mute);
+  background: transparent;
+  cursor: not-allowed;
+  opacity: 1;
+  -webkit-text-fill-color: var(--mute);
+}
+
+input[type="checkbox"]:disabled {
+  accent-color: var(--mute);
+}
+
+.field:has(:disabled) label,
+.check:has(:disabled) label {
+  color: var(--mute);
+  cursor: not-allowed;
 }

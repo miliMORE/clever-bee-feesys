@@ -1,4 +1,4 @@
-{% load static %}
+{% load static ui %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -22,22 +22,20 @@
     </aside>
     <div class="app-main">
       <header class="topbar">
-        <img class="topbar-crest" src="{% static 'img/cba-logo.png' %}" alt="Clever Bee Academy crest" width="52" height="52">
+        <img class="topbar-crest" src="{% static 'img/cba-logo.png' %}" alt="Clever Bee Academy crest" width="40" height="40">
         <details class="mobile-menu" id="app-menu">
           <summary>Menu</summary>
           <div class="menu-panel" id="menu-panel">
             <button type="button" class="menu-close" id="menu-close">Close menu</button>
+            <div class="menu-user">
+              {% include "includes/user_meta.html" %}
+            </div>
             {% include "includes/role_nav.html" %}
           </div>
         </details>
         <p class="topbar-title">{% block page_title %}Home{% endblock %}</p>
         <div class="topbar-user">
-          <span class="topbar-name">{{ user.username }}</span>
-          {% if nav_role_label %}<span class="role-badge">{{ nav_role_label }}</span>{% endif %}
-          <form class="logout-form" method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="button-quiet">Log out</button>
-          </form>
+          {% include "includes/user_meta.html" %}
         </div>
       </header>
       <main id="main" class="main-pane" tabindex="-1">
@@ -50,7 +48,7 @@
         {% if messages %}
           <ul class="messages">
             {% for message in messages %}
-              <li class="message">{{ message }}</li>
+              {% flash_item message %}
             {% endfor %}
           </ul>
         {% endif %}

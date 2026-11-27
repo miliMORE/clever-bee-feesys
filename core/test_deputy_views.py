@@ -316,7 +316,7 @@ class DeputyRegisterTests(DeputyFixture, TestCase):
         detail = self.client.get(response.url, secure=True)
         self.assertContains(
             detail,
-            '<li class="message">Registered. Admission number 2026-0001.</li>',
+            'Registered. Admission number 2026-0001.',
         )
         self.assertContains(detail, 'Testa')
         self.assertContains(detail, 'Middlename')

@@ -1,0 +1,6 @@
+<span class="topbar-name">{{ user.username }}</span>
+{% if nav_role_label %}<span class="role-badge">{{ nav_role_label }}</span>{% endif %}
+<form class="logout-form" method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button type="submit" class="button-quiet">Log out</button>
+</form>

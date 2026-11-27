@@ -1,4 +1,5 @@
 {% extends "deputy/layout.html" %}
+{% load ui %}
 {% block deputy %}
 <h1>Edit student {{ student.admission_no }}</h1>
 <p>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</p>
@@ -7,12 +8,12 @@
 <form method="post" action="{% url 'deputy:student_edit' student.id %}" autocomplete="off">
   {% csrf_token %}
   {% if form.errors %}
-    <p class="form-error">Error: Please correct the fields below.</p>
+    <p class="form-error">{% icon "x-circle" %}<span>Error: Please correct the fields below.</span></p>
   {% endif %}
   {% if form.non_field_errors %}
     <ul class="form-errors">
       {% for error in form.non_field_errors %}
-        <li class="form-error">Error: {{ error }}</li>
+        <li class="form-error">{% icon "x-circle" %}<span>Error: {{ error }}</span></li>
       {% endfor %}
     </ul>
   {% endif %}
