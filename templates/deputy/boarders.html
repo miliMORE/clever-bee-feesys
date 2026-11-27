@@ -1,28 +1,39 @@
 {% extends "deputy/layout.html" %}
 {% block deputy %}
-<h1>Boarders</h1>
-<p>Active boarding students, grouped by class.</p>
+<header class="page-head">
+  <h1>Boarders</h1>
+  <p class="help">Active boarding students, grouped by class.</p>
+</header>
 {% if page_obj.paginator.count == 0 %}
-  <p>No active boarders.</p>
+  <div class="card empty-state">
+    <p>No active boarders.</p>
+    <div class="actions">
+      <a class="action" href="{% url 'deputy:register' %}">Register a student</a>
+    </div>
+  </div>
 {% else %}
   {% regroup page_obj.object_list by enrollment_class as class_groups %}
   {% for group in class_groups %}
-    <h2>{% if group.grouper %}{{ group.grouper.name }}{% else %}No class{% endif %}</h2>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Admission number</th>
-          <th scope="col">Name</th>
-          <th scope="col">Class</th>
-          <th scope="col">Day or boarding</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for student in group.list %}
-          {% include "deputy/_student_row.html" %}
-        {% endfor %}
-      </tbody>
-    </table>
+    <section class="card table-card">
+      <h2>{% if group.grouper %}{{ group.grouper.name }}{% else %}No class{% endif %}</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Boarders">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Admission number</th>
+              <th scope="col">Name</th>
+              <th scope="col">Class</th>
+              <th scope="col">Day or boarding</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in group.list %}
+              {% include "deputy/_student_row.html" %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
   {% endfor %}
   {% if page_obj.paginator.num_pages > 1 %}
     <p>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>

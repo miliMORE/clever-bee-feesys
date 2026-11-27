@@ -1,10 +1,19 @@
 {% extends "deputy/layout.html" %}
 {% load ui %}
 {% block deputy %}
-<h1>Register a student</h1>
-<p class="notice">We collect these details only to register your child and manage school fees. Only the deputy head and director can see them.</p>
+<header class="page-head">
+  <h1>Register a student</h1>
+  <p class="help">The admission number is assigned when you save.</p>
+</header>
 <form method="post" action="{% url 'deputy:register' %}" autocomplete="off">
   {% csrf_token %}
+  <div class="notice" role="note">
+    {% icon "info" %}
+    <div class="notice-body">
+      <p class="notice-word">Privacy notice</p>
+      <p>We collect these details only to register your child and manage school fees. Only the deputy head and director can see them.</p>
+    </div>
+  </div>
   {% if form.errors %}
     <p class="form-error">{% icon "x-circle" %}<span>Error: Please correct the fields below.</span></p>
   {% endif %}
@@ -15,23 +24,41 @@
       {% endfor %}
     </ul>
   {% endif %}
-  {% include "deputy/_field.html" with field=form.first_name %}
-  {% include "deputy/_field.html" with field=form.middle_name %}
-  {% include "deputy/_field.html" with field=form.last_name %}
-  {% include "deputy/_field.html" with field=form.dob %}
-  {% include "deputy/_field.html" with field=form.enrollment_class %}
-  {% include "deputy/_field.html" with field=form.boarding_status %}
-  {% include "deputy/_field.html" with field=form.term_enrolled %}
-  {% include "deputy/_field.html" with field=form.contact1 %}
-  <p class="help">Give at least one of the father, mother, or guardian.</p>
-  {% include "deputy/_field.html" with field=form.father_name %}
-  {% include "deputy/_field.html" with field=form.mother_name %}
-  {% include "deputy/_field.html" with field=form.guardian_name %}
-  {% include "deputy/_field.html" with field=form.guardian_relationship %}
-  {% include "deputy/_field.html" with field=form.birth_cert_no %}
-  {% include "deputy/_field.html" with field=form.upi %}
-  {% include "deputy/_field.html" with field=form.residence %}
-  {% include "deputy/_field.html" with field=form.guardian_consent_recorded %}
-  <button type="submit" class="action">Register student</button>
+  <fieldset class="card form-section">
+    <legend>Child</legend>
+    {% include "deputy/_field.html" with field=form.first_name %}
+    {% include "deputy/_field.html" with field=form.middle_name %}
+    {% include "deputy/_field.html" with field=form.last_name %}
+    {% include "deputy/_field.html" with field=form.dob %}
+  </fieldset>
+  <fieldset class="card form-section">
+    <legend>Enrolment</legend>
+    {% include "deputy/_field.html" with field=form.enrollment_class %}
+    {% include "deputy/_field.html" with field=form.boarding_status %}
+    {% include "deputy/_field.html" with field=form.term_enrolled %}
+  </fieldset>
+  <fieldset class="card form-section">
+    <legend>Family and contact</legend>
+    {% include "deputy/_field.html" with field=form.contact1 %}
+    <p class="help">Give at least one of the father, mother, or guardian.</p>
+    {% include "deputy/_field.html" with field=form.father_name %}
+    {% include "deputy/_field.html" with field=form.mother_name %}
+    {% include "deputy/_field.html" with field=form.guardian_name %}
+    {% include "deputy/_field.html" with field=form.guardian_relationship %}
+    {% include "deputy/_field.html" with field=form.residence %}
+  </fieldset>
+  <fieldset class="card form-section">
+    <legend>Optional identifiers</legend>
+    <p class="help">Optional. Only fill these in if the school needs them.</p>
+    {% include "deputy/_field.html" with field=form.birth_cert_no %}
+    {% include "deputy/_field.html" with field=form.upi %}
+  </fieldset>
+  <fieldset class="card form-section">
+    <legend>Consent</legend>
+    {% include "deputy/_field.html" with field=form.guardian_consent_recorded %}
+  </fieldset>
+  <div class="actions">
+    <button type="submit" class="action">Register student</button>
+  </div>
 </form>
 {% endblock %}

@@ -1,12 +1,20 @@
 {% extends "deputy/layout.html" %}
 {% load ui %}
 {% block deputy %}
-<h1>Mark {{ student.admission_no }} as left</h1>
+<header class="page-head">
+  <h1>Mark {{ student.admission_no }} as left</h1>
+  <p class="help">Confirm this leave. The row stays on file.</p>
+</header>
 <p>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</p>
 <p>{% if student.enrollment_class %}{{ student.enrollment_class }}{% else %}No class{% endif %}</p>
-<p><a href="{% url 'deputy:student' student.id %}">Back to student</a></p>
 {% if form %}
-  <p class="notice">This keeps the student on file. They leave the class lists and the boarders list. There is no undo on this page.</p>
+  <div class="notice notice-warning" role="note">
+    {% icon "triangle" %}
+    <div class="notice-body">
+      <p class="notice-word">Warning</p>
+      <p>This keeps the student on file. They leave the class lists and the boarders list. There is no undo on this page.</p>
+    </div>
+  </div>
   <form method="post" action="{% url 'deputy:student_leave' student.id %}" autocomplete="off">
     {% csrf_token %}
     {% if form.errors %}
@@ -19,11 +27,26 @@
         {% endfor %}
       </ul>
     {% endif %}
-    {% include "deputy/_field.html" with field=form.status %}
-    {% include "deputy/_field.html" with field=form.left_on %}
-    <button type="submit" class="button-caution">Mark as left</button>
+    <fieldset class="card form-section">
+      <legend>Leave</legend>
+      {% include "deputy/_field.html" with field=form.status %}
+      {% include "deputy/_field.html" with field=form.left_on %}
+    </fieldset>
+    <div class="actions">
+      <button type="submit" class="button-caution">Mark as left</button>
+      <a class="button-secondary" href="{% url 'deputy:student' student.id %}">Back to student</a>
+    </div>
   </form>
 {% else %}
-  <p class="notice">This student has already left. The record is kept.</p>
+  <div class="notice" role="note">
+    {% icon "info" %}
+    <div class="notice-body">
+      <p class="notice-word">Info</p>
+      <p>This student has already left. The record is kept.</p>
+    </div>
+  </div>
+  <p class="actions">
+    <a class="button-secondary" href="{% url 'deputy:student' student.id %}">Back to student</a>
+  </p>
 {% endif %}
 {% endblock %}

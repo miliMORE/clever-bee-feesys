@@ -1,10 +1,18 @@
 {% extends "deputy/layout.html" %}
 {% load ui %}
 {% block deputy %}
-<h1>Edit student {{ student.admission_no }}</h1>
+<header class="page-head">
+  <h1>Edit student {{ student.admission_no }}</h1>
+  <p class="help">Update the details that can change.</p>
+</header>
 <p>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</p>
-<p class="notice">Admission number, enrolment, consent, and leaving are not changed on this form.</p>
-<p><a href="{% url 'deputy:student' student.id %}">Back to student</a></p>
+<div class="notice" role="note">
+  {% icon "info" %}
+  <div class="notice-body">
+    <p class="notice-word">Info</p>
+    <p>Admission number, enrolment, consent, and leaving are not changed on this form.</p>
+  </div>
+</div>
 <form method="post" action="{% url 'deputy:student_edit' student.id %}" autocomplete="off">
   {% csrf_token %}
   {% if form.errors %}
@@ -17,21 +25,37 @@
       {% endfor %}
     </ul>
   {% endif %}
-  {% include "deputy/_field.html" with field=form.first_name %}
-  {% include "deputy/_field.html" with field=form.middle_name %}
-  {% include "deputy/_field.html" with field=form.last_name %}
-  {% include "deputy/_field.html" with field=form.dob %}
-  {% include "deputy/_field.html" with field=form.enrollment_class %}
-  {% include "deputy/_field.html" with field=form.boarding_status %}
-  {% include "deputy/_field.html" with field=form.contact1 %}
-  <p class="help">Give at least one of the father, mother, or guardian.</p>
-  {% include "deputy/_field.html" with field=form.father_name %}
-  {% include "deputy/_field.html" with field=form.mother_name %}
-  {% include "deputy/_field.html" with field=form.guardian_name %}
-  {% include "deputy/_field.html" with field=form.guardian_relationship %}
-  {% include "deputy/_field.html" with field=form.birth_cert_no %}
-  {% include "deputy/_field.html" with field=form.upi %}
-  {% include "deputy/_field.html" with field=form.residence %}
-  <button type="submit" class="action">Save changes</button>
+  <fieldset class="card form-section">
+    <legend>Child</legend>
+    {% include "deputy/_field.html" with field=form.first_name %}
+    {% include "deputy/_field.html" with field=form.middle_name %}
+    {% include "deputy/_field.html" with field=form.last_name %}
+    {% include "deputy/_field.html" with field=form.dob %}
+  </fieldset>
+  <fieldset class="card form-section">
+    <legend>Enrolment</legend>
+    {% include "deputy/_field.html" with field=form.enrollment_class %}
+    {% include "deputy/_field.html" with field=form.boarding_status %}
+  </fieldset>
+  <fieldset class="card form-section">
+    <legend>Family and contact</legend>
+    {% include "deputy/_field.html" with field=form.contact1 %}
+    <p class="help">Give at least one of the father, mother, or guardian.</p>
+    {% include "deputy/_field.html" with field=form.father_name %}
+    {% include "deputy/_field.html" with field=form.mother_name %}
+    {% include "deputy/_field.html" with field=form.guardian_name %}
+    {% include "deputy/_field.html" with field=form.guardian_relationship %}
+    {% include "deputy/_field.html" with field=form.residence %}
+  </fieldset>
+  <fieldset class="card form-section">
+    <legend>Optional identifiers</legend>
+    <p class="help">Optional. Only fill these in if the school needs them.</p>
+    {% include "deputy/_field.html" with field=form.birth_cert_no %}
+    {% include "deputy/_field.html" with field=form.upi %}
+  </fieldset>
+  <div class="actions">
+    <button type="submit" class="action">Save changes</button>
+    <a class="button-secondary" href="{% url 'deputy:student' student.id %}">Back to student</a>
+  </div>
 </form>
 {% endblock %}

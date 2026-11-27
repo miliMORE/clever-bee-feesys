@@ -56,6 +56,44 @@ _ICONS = {
         'stroke-width="2" stroke-linejoin="round"/>'
         '</svg>'
     ),
+    'sun': (
+        '<svg class="icon icon-sun" aria-hidden="true" focusable="false" '
+        'viewBox="0 0 24 24" width="16" height="16">'
+        '<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>'
+        '<path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.1 5.1l1.8 1.8'
+        'M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" '
+        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+        '</svg>'
+    ),
+    'arrow': (
+        '<svg class="icon icon-arrow" aria-hidden="true" focusable="false" '
+        'viewBox="0 0 24 24" width="16" height="16">'
+        '<path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+        '</svg>'
+    ),
+    'mortarboard': (
+        '<svg class="icon icon-mortarboard" aria-hidden="true" focusable="false" '
+        'viewBox="0 0 24 24" width="16" height="16">'
+        '<path d="M2 10 12 5l10 5-10 5L2 10z" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linejoin="round"/>'
+        '<path d="M6 12.5V16c0 1.6 2.6 3 6 3s6-1.4 6-3v-3.5" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+        '<path d="M22 10v6" fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round"/>'
+        '</svg>'
+    ),
+    'users': (
+        '<svg class="icon icon-users" aria-hidden="true" focusable="false" '
+        'viewBox="0 0 24 24" width="16" height="16">'
+        '<circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/>'
+        '<path d="M3.5 19a5.5 5.5 0 0 1 11 0" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round"/>'
+        '<circle cx="17" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/>'
+        '<path d="M16.2 14.2A4.2 4.2 0 0 1 21 18.5" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round"/>'
+        '</svg>'
+    ),
 }
 
 

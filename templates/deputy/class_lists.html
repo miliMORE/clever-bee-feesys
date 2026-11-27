@@ -1,16 +1,23 @@
 {% extends "deputy/layout.html" %}
 {% load ui %}
 {% block deputy %}
-<h1>Class lists</h1>
-<form method="get" action="{% url 'deputy:class_lists' %}">
-  <label for="id_class">Class</label>
-  <select name="class" id="id_class">
-    <option value="">Choose a class</option>
-    {% for level in classes %}
-      <option value="{{ level.id }}"{% if selected and level.id == selected.id %} selected{% endif %}>{{ level }}</option>
-    {% endfor %}
-  </select>
-  <button type="submit" class="action">Show class</button>
+<header class="page-head">
+  <h1>Class lists</h1>
+  <p class="help">Active students for one class.</p>
+</header>
+<form class="card filter-card" method="get" action="{% url 'deputy:class_lists' %}">
+  <div class="field">
+    <label for="id_class">Class</label>
+    <select name="class" id="id_class">
+      <option value="">Choose a class</option>
+      {% for level in classes %}
+        <option value="{{ level.id }}"{% if selected and level.id == selected.id %} selected{% endif %}>{{ level }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="actions">
+    <button type="submit" class="action">Show class</button>
+  </div>
 </form>
 {% if choice_error %}
   <p class="field-error">{% icon "x-circle" %}<span>Error: {{ choice_error }}</span></p>
@@ -18,38 +25,49 @@
 {% if selected %}
   <p>Showing {{ selected.name }}. Active students only.</p>
   {% if page_obj.paginator.count == 0 %}
-    <p>No active students in this class.</p>
+    <div class="card empty-state">
+      <p>No active students in this class.</p>
+      <div class="actions">
+        <a class="action" href="{% url 'deputy:register' %}">Register a student</a>
+      </div>
+    </div>
   {% else %}
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Admission number</th>
-          <th scope="col">Name</th>
-          <th scope="col">Class</th>
-          <th scope="col">Day or boarding</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for student in page_obj %}
-          {% include "deputy/_student_row.html" %}
-        {% endfor %}
-      </tbody>
-    </table>
-    {% if page_obj.paginator.num_pages > 1 %}
-      <p>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
-      <p class="pager">
-        {% if page_obj.has_previous %}
-          <a href="?class={{ selected.id }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
-        {% endif %}
-        {% if page_obj.has_next %}
-          <a href="?class={{ selected.id }}&amp;page={{ page_obj.next_page_number }}">Next</a>
-        {% endif %}
-      </p>
-    {% endif %}
+    <div class="card table-card">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Class list">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Admission number</th>
+              <th scope="col">Name</th>
+              <th scope="col">Class</th>
+              <th scope="col">Day or boarding</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in page_obj %}
+              {% include "deputy/_student_row.html" %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page_obj.paginator.num_pages > 1 %}
+        <p>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+        <p class="pager">
+          {% if page_obj.has_previous %}
+            <a href="?class={{ selected.id }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a href="?class={{ selected.id }}&amp;page={{ page_obj.next_page_number }}">Next</a>
+          {% endif %}
+        </p>
+      {% endif %}
+    </div>
   {% endif %}
 {% else %}
   {% if not choice_error %}
-    <p>Choose a class to see its active students.</p>
+    <div class="card empty-state">
+      <p>Choose a class to see its active students.</p>
+    </div>
   {% endif %}
 {% endif %}
 {% endblock %}

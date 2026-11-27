@@ -1,9 +1,37 @@
 {% extends "deputy/layout.html" %}
+{% load ui %}
 {% block deputy %}
-<h1>Deputy console</h1>
-<p>Active students: {{ active_count }}</p>
-<p>Boarders: {{ boarder_count }}</p>
-<p><a class="action" href="{% url 'deputy:register' %}">Register a student</a></p>
-<p><a class="action" href="{% url 'deputy:class_lists' %}">Class lists</a></p>
-<p><a class="action" href="{% url 'deputy:boarders' %}">Boarders</a></p>
+<header class="page-head">
+  <h1>Deputy console</h1>
+  <p class="help">Active students and boarders, then the three working pages.</p>
+</header>
+<div class="tile-row">
+  <article class="card summary-tile">
+    {% icon "users" %}
+    <p class="tile-number" aria-hidden="true">{{ active_count }}</p>
+    <p class="tile-label">Active students: {{ active_count }}</p>
+  </article>
+  <article class="card summary-tile">
+    {% icon "house" %}
+    <p class="tile-number" aria-hidden="true">{{ boarder_count }}</p>
+    <p class="tile-label">Boarders: {{ boarder_count }}</p>
+  </article>
+</div>
+<div class="action-grid">
+  <article class="card action-card">
+    <h2>Register a student</h2>
+    <p class="help">Add one new student. Guardian consent is required.</p>
+    <a class="action" href="{% url 'deputy:register' %}">Register a student</a>
+  </article>
+  <article class="card action-card">
+    <h2>Class lists</h2>
+    <p class="help">See the active students in one class.</p>
+    <a class="action" href="{% url 'deputy:class_lists' %}">Class lists</a>
+  </article>
+  <article class="card action-card">
+    <h2>Boarders</h2>
+    <p class="help">See active boarding students, grouped by class.</p>
+    <a class="action" href="{% url 'deputy:boarders' %}">Boarders</a>
+  </article>
+</div>
 {% endblock %}

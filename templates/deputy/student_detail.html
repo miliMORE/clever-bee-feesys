@@ -1,6 +1,10 @@
 {% extends "deputy/layout.html" %}
+{% load ui %}
 {% block deputy %}
-<h1>Student {{ student.admission_no }}</h1>
+<header class="page-head">
+  <h1>Student {{ student.admission_no }}</h1>
+  <p class="help">Details held for this admission number.</p>
+</header>
 <p>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</p>
 {% if student.status == "ACTIVE" %}
 <p class="actions">
@@ -8,48 +12,56 @@
   <a class="button-caution" href="{% url 'deputy:student_leave' student.id %}">Mark as left</a>
 </p>
 {% else %}
-<p class="notice">This student has left. The record is kept and is not edited here.</p>
+<div class="notice" role="note">
+  {% icon "info" %}
+  <div class="notice-body">
+    <p class="notice-word">Info</p>
+    <p>This student has left. The record is kept and is not edited here.</p>
+  </div>
+</div>
 {% endif %}
-<dl>
-  <dt>Admission number</dt>
-  <dd>{{ student.admission_no }}</dd>
-  <dt>First name</dt>
-  <dd>{{ student.first_name }}</dd>
-  <dt>Middle name</dt>
-  <dd>{{ student.middle_name }}</dd>
-  <dt>Last name</dt>
-  <dd>{{ student.last_name }}</dd>
-  <dt>Date of birth</dt>
-  <dd>{% if student.dob %}{{ student.dob|date:"Y-m-d" }}{% endif %}</dd>
-  <dt>Birth certificate number</dt>
-  <dd>{{ birth_cert_display }}</dd>
-  <dt>UPI</dt>
-  <dd>{{ upi_display }}</dd>
-  <dt>Father's name</dt>
-  <dd>{{ student.father_name }}</dd>
-  <dt>Mother's name</dt>
-  <dd>{{ student.mother_name }}</dd>
-  <dt>Guardian's name</dt>
-  <dd>{{ student.guardian_name }}</dd>
-  <dt>Guardian relationship</dt>
-  <dd>{{ student.guardian_relationship }}</dd>
-  <dt>Contact phone</dt>
-  <dd>{{ student.contact1 }}</dd>
-  <dt>Residence</dt>
-  <dd>{{ student.residence }}</dd>
-  <dt>Year enrolled</dt>
-  <dd>{% if student.year_enrolled %}{{ student.year_enrolled }}{% endif %}</dd>
-  <dt>Term enrolled</dt>
-  <dd>{% if student.term_enrolled %}{{ student.term_enrolled }}{% endif %}</dd>
-  <dt>Class</dt>
-  <dd>{% if student.enrollment_class %}{{ student.enrollment_class }}{% else %}No class{% endif %}</dd>
-  <dt>Day or boarding</dt>
-  <dd>{{ student.get_boarding_status_display }}</dd>
-  <dt>Status</dt>
-  <dd>{{ student.get_status_display }}</dd>
-  <dt>Left on</dt>
-  <dd>{% if student.left_on %}{{ student.left_on|date:"Y-m-d" }}{% endif %}</dd>
-  <dt>Consent</dt>
-  <dd>{% if student.guardian_consent_recorded %}Yes{% else %}No{% endif %}{% if student.consent_date %}, {{ student.consent_date|date:"Y-m-d" }}{% endif %}{% if student.consent_recorded_by %}, {{ student.consent_recorded_by.username }}{% endif %}</dd>
-</dl>
+<div class="card detail-card">
+  <dl class="detail-list">
+    <dt>Admission number</dt>
+    <dd>{{ student.admission_no }}</dd>
+    <dt>First name</dt>
+    <dd>{{ student.first_name }}</dd>
+    <dt>Middle name</dt>
+    <dd>{{ student.middle_name }}</dd>
+    <dt>Last name</dt>
+    <dd>{{ student.last_name }}</dd>
+    <dt>Date of birth</dt>
+    <dd>{% if student.dob %}{{ student.dob|date:"Y-m-d" }}{% endif %}</dd>
+    <dt>Birth certificate number</dt>
+    <dd>{{ birth_cert_display }}</dd>
+    <dt>UPI</dt>
+    <dd>{{ upi_display }}</dd>
+    <dt>Father's name</dt>
+    <dd>{{ student.father_name }}</dd>
+    <dt>Mother's name</dt>
+    <dd>{{ student.mother_name }}</dd>
+    <dt>Guardian's name</dt>
+    <dd>{{ student.guardian_name }}</dd>
+    <dt>Guardian relationship</dt>
+    <dd>{{ student.guardian_relationship }}</dd>
+    <dt>Contact phone</dt>
+    <dd>{{ student.contact1 }}</dd>
+    <dt>Residence</dt>
+    <dd>{{ student.residence }}</dd>
+    <dt>Year enrolled</dt>
+    <dd>{% if student.year_enrolled %}{{ student.year_enrolled }}{% endif %}</dd>
+    <dt>Term enrolled</dt>
+    <dd>{% if student.term_enrolled %}{{ student.term_enrolled }}{% endif %}</dd>
+    <dt>Class</dt>
+    <dd>{% if student.enrollment_class %}{{ student.enrollment_class }}{% else %}No class{% endif %}</dd>
+    <dt>Day or boarding</dt>
+    <dd>{% if student.boarding_status == "BOARDING" %}<span class="badge badge-boarding">{% icon "house" %}<span>{{ student.get_boarding_status_display }}</span></span>{% elif student.boarding_status == "DAY" %}<span class="badge badge-day">{% icon "sun" %}<span>{{ student.get_boarding_status_display }}</span></span>{% else %}{{ student.get_boarding_status_display }}{% endif %}</dd>
+    <dt>Status</dt>
+    <dd>{% if student.status == "ACTIVE" %}<span class="badge badge-active">{% icon "check" %}<span>{{ student.get_status_display }}</span></span>{% elif student.status == "TRANSFERRED" %}<span class="badge badge-transferred">{% icon "arrow" %}<span>{{ student.get_status_display }}</span></span>{% elif student.status == "ALUMNI" %}<span class="badge badge-alumni">{% icon "mortarboard" %}<span>{{ student.get_status_display }}</span></span>{% else %}{{ student.get_status_display }}{% endif %}</dd>
+    <dt>Left on</dt>
+    <dd>{% if student.left_on %}{{ student.left_on|date:"Y-m-d" }}{% endif %}</dd>
+    <dt>Consent</dt>
+    <dd>{% if student.guardian_consent_recorded %}Yes{% else %}No{% endif %}{% if student.consent_date %}, {{ student.consent_date|date:"Y-m-d" }}{% endif %}{% if student.consent_recorded_by %}, {{ student.consent_recorded_by.username }}{% endif %}</dd>
+  </dl>
+</div>
 {% endblock %}

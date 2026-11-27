@@ -1,7 +1,5 @@
 {% extends "base.html" %}
 {% block page_title %}{% if request.resolver_match.url_name == 'landing' %}Deputy console{% elif request.resolver_match.url_name == 'register' %}Register a student{% elif request.resolver_match.url_name == 'class_lists' %}Class lists{% elif request.resolver_match.url_name == 'boarders' %}Boarders{% elif request.resolver_match.url_name == 'student' %}Student{% elif request.resolver_match.url_name == 'student_edit' %}Edit student{% elif request.resolver_match.url_name == 'student_leave' %}Mark as left{% else %}Deputy{% endif %}{% endblock %}
 {% block content %}
-<div class="card">
-  {% block deputy %}{% endblock %}
-</div>
+{% block deputy %}{% endblock %}
 {% endblock %}

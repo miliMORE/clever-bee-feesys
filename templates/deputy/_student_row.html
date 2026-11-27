@@ -1,6 +1,15 @@
+{% load ui %}
 <tr>
   <td><a href="{% url 'deputy:student' student.id %}">{{ student.admission_no }}</a></td>
   <td>{{ student.first_name }} {% if student.middle_name %}{{ student.middle_name }} {% endif %}{{ student.last_name }}</td>
   <td>{% if student.enrollment_class %}{{ student.enrollment_class.name }}{% else %}No class{% endif %}</td>
-  <td>{{ student.get_boarding_status_display }}</td>
+  <td>
+    {% if student.boarding_status == "BOARDING" %}
+      <span class="badge badge-boarding">{% icon "house" %}<span>{{ student.get_boarding_status_display }}</span></span>
+    {% elif student.boarding_status == "DAY" %}
+      <span class="badge badge-day">{% icon "sun" %}<span>{{ student.get_boarding_status_display }}</span></span>
+    {% else %}
+      {{ student.get_boarding_status_display }}
+    {% endif %}
+  </td>
 </tr>
