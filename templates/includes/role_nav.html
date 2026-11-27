@@ -1,0 +1,9 @@
+<nav class="role-nav" aria-label="Main">
+  <ul>
+    {% for item in nav_items %}
+      <li>
+        <a href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>

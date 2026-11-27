@@ -1,0 +1,560 @@
+/* Clever Bee Fees System — design tokens and shell. No framework. */
+:root {
+  --ink: #0F172A;
+  --navy: #1E293B;
+  --gold: #FBBF24;
+  --amber: #92400E;
+  --paper: #F7F5F0;
+  --snow: #FFFFFF;
+  --line: #CBD5E1;
+  --mute: #475569;
+  --maroon: #7F1D1D;
+  --info: #1E3A5F;
+  --space: 8px;
+  --radius: 12px;
+  --card-pad: 24px;
+  --sidebar-width: 260px;
+  --main-max: 1100px;
+  --field-min: 44px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 1rem;
+}
+
+h1 {
+  margin: 0 0 16px 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+h2 {
+  margin: 24px 0 8px 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0 0 16px 0;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* Focus: 3px outline + 2px offset. Amber on Paper/Snow; Gold on Ink/Navy. Never outline: none. */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus,
+summary:focus {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.sidebar a:focus,
+.sidebar button:focus,
+.sidebar summary:focus,
+.menu-panel a:focus,
+.menu-panel button:focus,
+.menu-panel summary:focus {
+  outline-color: var(--gold);
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 16px;
+  background: var(--snow);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+/* App shell */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  box-sizing: border-box;
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  padding: 24px 16px;
+  background: var(--ink);
+  color: var(--snow);
+}
+
+.brand {
+  margin: 0 0 24px 0;
+}
+
+.sidebar-crest,
+.topbar-crest {
+  display: block;
+  width: 52px;
+  height: auto;
+  padding: 2px;
+  background: var(--snow);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+}
+
+.wordmark {
+  margin: 8px 0 0 0;
+  font-weight: 700;
+  color: var(--snow);
+}
+
+.wordmark-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--snow);
+}
+
+.sidebar a,
+.menu-panel a {
+  color: var(--snow);
+  text-decoration: none;
+}
+
+.role-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.role-nav a {
+  display: block;
+  padding: 8px 16px;
+  border-left: 4px solid transparent;
+  border-radius: 0 8px 8px 0;
+}
+
+.role-nav a:hover {
+  background: var(--navy);
+}
+
+.role-nav a[aria-current="page"] {
+  font-weight: 700;
+  border-left-color: var(--gold);
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  background: var(--paper);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--snow);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-title {
+  margin: 0;
+  flex: 1;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.topbar-user {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar-name {
+  font-weight: 600;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.main-pane {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--main-max);
+  padding: 24px;
+}
+
+#main:focus {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* Mobile menu: in-flow without JS; JS adds .is-overlay for a full-height panel. */
+.mobile-menu summary {
+  display: inline-block;
+  min-height: var(--field-min);
+  padding: 8px 16px;
+  background: var(--snow);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  list-style: none;
+}
+
+.mobile-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-panel {
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 16px;
+  background: var(--ink);
+  color: var(--snow);
+  border-radius: var(--radius);
+}
+
+.menu-panel.is-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  margin: 0;
+  padding: 24px;
+  border-radius: 0;
+  overflow: auto;
+}
+
+.menu-close {
+  margin-bottom: 16px;
+  min-height: var(--field-min);
+  padding: 8px 16px;
+  background: var(--snow);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .topbar-crest,
+  .mobile-menu {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .app {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    display: none;
+  }
+}
+
+/* Unauthenticated lockup */
+.lockup {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--paper);
+}
+
+.lockup-card {
+  width: 100%;
+  max-width: 28rem;
+  text-align: center;
+}
+
+.lockup-card form,
+.lockup-card .help,
+.lockup-card .form-error {
+  text-align: left;
+}
+
+.crest {
+  display: block;
+  width: 96px;
+  height: auto;
+  margin: 0 auto 16px auto;
+}
+
+/* Cards: Line rules only. */
+.card {
+  box-sizing: border-box;
+  padding: var(--card-pad);
+  background: var(--snow);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+/* Buttons */
+.action,
+button.action,
+a.action {
+  display: inline-block;
+  box-sizing: border-box;
+  min-height: var(--field-min);
+  margin-top: 8px;
+  padding: 8px 16px;
+  background: var(--gold);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lockup-card .action {
+  width: 100%;
+}
+
+.button-secondary,
+a.button-secondary {
+  display: inline-block;
+  box-sizing: border-box;
+  min-height: var(--field-min);
+  padding: 8px 16px;
+  background: var(--snow);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.button-quiet,
+button.button-quiet {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  border: 0;
+  cursor: pointer;
+}
+
+.logout-form {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.actions .action {
+  margin-top: 0;
+}
+
+/* Forms. Field borders use Mute, never Line. */
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.field {
+  margin-top: 16px;
+}
+
+.field label {
+  margin-top: 0;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="date"],
+input[type="number"],
+input[type="email"],
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--field-min);
+  margin-top: 4px;
+  padding: 8px 12px;
+  color: var(--ink);
+  font: inherit;
+  background: var(--snow);
+  border: 1px solid var(--mute);
+  border-radius: 8px;
+}
+
+input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.2rem;
+  accent-color: var(--ink);
+  border: 1px solid var(--mute);
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 16px;
+}
+
+.check label {
+  margin: 0;
+}
+
+.help {
+  margin: 8px 0 0 0;
+  color: var(--mute);
+  font-size: 0.9rem;
+}
+
+.notice {
+  margin: 0 0 16px 0;
+  padding: 16px;
+  color: var(--ink);
+  background: var(--snow);
+  border: 1px solid var(--info);
+  border-radius: var(--radius);
+}
+
+.notice::before {
+  content: "Notice: ";
+  font-weight: 700;
+  color: var(--info);
+}
+
+.form-error,
+.field-error {
+  margin: 8px 0 0 0;
+  padding: 8px 12px;
+  color: var(--maroon);
+  font-weight: 700;
+  background: var(--snow);
+  border: 1px solid var(--maroon);
+  border-radius: 8px;
+}
+
+.form-error::before,
+.field-error::before {
+  content: "✕ ";
+}
+
+.form-errors {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px 0;
+}
+
+/* Tables: Line rules. Numbers use tabular figures. */
+table {
+  width: 100%;
+  margin: 8px 0 16px 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+tr:hover {
+  background: var(--paper);
+}
+
+td a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.pager a {
+  margin-right: 16px;
+}
+
+dl {
+  margin: 8px 0 16px 0;
+}
+
+dt {
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+dd {
+  margin: 4px 0 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flash messages. Keep class names; add a mark without new copy. */
+.messages {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px 0;
+}
+
+.message {
+  margin: 0 0 8px 0;
+  padding: 12px 16px;
+  font-weight: 600;
+  background: var(--snow);
+  border: 1px solid var(--info);
+  border-radius: var(--radius);
+}
+
+.message::before {
+  content: "✓ ";
+}

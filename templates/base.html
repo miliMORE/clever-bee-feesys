@@ -1,35 +1,68 @@
+{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clever Bee Fees System</title>
-  <style>
-    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial,sans-serif;margin:0;padding:2rem;background:#0f172a;color:#e2e8f0}
-    .card{max-width:760px;margin:0 auto;background:#111827;border:1px solid #1f2937;border-radius:16px;padding:24px}
-    h1{margin:0 0 12px 0;font-size:1.5rem}
-    .ok{display:inline-block;background:#065f46;color:#ecfdf5;padding:.25rem .5rem;border-radius:.5rem;font-weight:600}
-    .crest{display:block;width:96px;height:auto;margin:0 0 16px 0}
-    .action{display:inline-block;margin-top:8px;background:#fbbf24;color:#111827;text-decoration:none;font-weight:700;padding:.55rem .9rem;border-radius:.5rem}
-    button.action{border:0;cursor:pointer;font:inherit}
-    .messages{list-style:none;padding:0;margin:0 0 16px 0}
-    .message{margin:0 0 8px 0;padding:.55rem .7rem;border:1px solid #fbbf24;border-radius:.5rem;font-weight:600}
-  </style>
+  <title>{% block title %}Clever Bee Fees System{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block extra_style %}{% endblock %}
 </head>
 <body>
-  <div class="card">
-    {% block heading %}
-    <h1>Clever Bee Fees System</h1>
-    {% endblock %}
-    {% if messages %}
-      <ul class="messages">
-        {% for message in messages %}
-          <li class="message">{{ message }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-    {% block content %}{% endblock %}
+  <a class="skip-link" href="#main">Skip to main content</a>
+  {% if user.is_authenticated %}
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="sidebar-crest" src="{% static 'img/cba-logo.png' %}" alt="Clever Bee Academy crest" width="52" height="52">
+        <p class="wordmark">Clever Bee Academy</p>
+        <p class="wordmark-sub">Fees System</p>
+      </div>
+      {% include "includes/role_nav.html" %}
+    </aside>
+    <div class="app-main">
+      <header class="topbar">
+        <img class="topbar-crest" src="{% static 'img/cba-logo.png' %}" alt="Clever Bee Academy crest" width="52" height="52">
+        <details class="mobile-menu" id="app-menu">
+          <summary>Menu</summary>
+          <div class="menu-panel" id="menu-panel">
+            <button type="button" class="menu-close" id="menu-close">Close menu</button>
+            {% include "includes/role_nav.html" %}
+          </div>
+        </details>
+        <p class="topbar-title">{% block page_title %}Home{% endblock %}</p>
+        <div class="topbar-user">
+          <span class="topbar-name">{{ user.username }}</span>
+          {% if nav_role_label %}<span class="role-badge">{{ nav_role_label }}</span>{% endif %}
+          <form class="logout-form" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-quiet">Log out</button>
+          </form>
+        </div>
+      </header>
+      <main id="main" class="main-pane" tabindex="-1">
+  {% else %}
+  <main id="main" class="lockup" tabindex="-1">
+    <div class="card lockup-card">
+      <img class="crest" src="{% static 'img/cba-logo.png' %}" alt="Clever Bee Academy crest" width="96" height="96">
+      {% block heading %}{% endblock %}
+  {% endif %}
+        {% if messages %}
+          <ul class="messages">
+            {% for message in messages %}
+              <li class="message">{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+  {% if user.is_authenticated %}
+      </main>
+    </div>
   </div>
+  <script src="{% static 'js/menu.js' %}"></script>
+  {% else %}
+    </div>
+  </main>
+  {% endif %}
 </body>
 </html>

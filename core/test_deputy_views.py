@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import date, timedelta
 from unittest.mock import patch
 
@@ -810,6 +811,11 @@ class DeputyListTests(DeputyFixture, TestCase):
         return self.client.post('/deputy/register/', {'first_name': ''}, secure=True)
 
     def _assert_no_pii(self, response):
+        html = re.sub(
+            r'name="csrfmiddlewaretoken" value="[^"]*"',
+            'name="csrfmiddlewaretoken" value=""',
+            response.content.decode(),
+        )
         for marker in (
             '+254700000111',
             '0700000111',
@@ -824,4 +830,4 @@ class DeputyListTests(DeputyFixture, TestCase):
             'Residence',
             'Contact phone',
         ):
-            self.assertNotContains(response, marker)
+            self.assertNotIn(marker, html)

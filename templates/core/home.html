@@ -1,21 +1,23 @@
 {% extends "base.html" %}
-{% load static %}
-{% block heading %}
-  <img class="crest" src="{% static 'img/cba-logo.png' %}" alt="Clever Bee Academy crest">
-  <h1>Clever Bee Academy Fees System</h1>
-{% endblock %}
+{% block page_title %}{% if nav_role == 'HEAD' %}Head console{% elif nav_role == 'CASHIER' %}Cashier console{% else %}Home{% endif %}{% endblock %}
 {% block content %}
   {% if user.is_authenticated %}
-    {% if user.profile.role == 'DIRECTOR' %}
-      <a class="action" href="{% url 'admin:index' %}">Dashboard</a>
-    {% endif %}
-    {% if user.profile.role == 'DIRECTOR' or user.profile.role == 'DEPUTY' %}
-      <a class="action" href="/deputy/">Deputy console</a>
-    {% endif %}
-    {% if user.profile.role != 'DIRECTOR' and user.profile.role != 'DEPUTY' %}
-      <a class="action" href="{% url 'home' %}">Dashboard</a>
-    {% endif %}
+    <div class="card">
+      {% if nav_role == 'HEAD' %}
+        <h1>Head console</h1>
+        <p>This console arrives in M5.</p>
+      {% elif nav_role == 'CASHIER' %}
+        <h1>Cashier console</h1>
+        <p>This console arrives in M5.</p>
+      {% elif nav_role == 'DIRECTOR' %}
+        <a class="action" href="{% url 'admin:index' %}">Dashboard</a>
+        <a class="action" href="{% url 'deputy:landing' %}">Deputy console</a>
+      {% elif nav_role == 'DEPUTY' %}
+        <a class="action" href="{% url 'deputy:landing' %}">Deputy console</a>
+      {% endif %}
+    </div>
   {% else %}
+    <h1>Clever Bee Academy Fees System</h1>
     <a class="action" href="{% url 'login' %}">Log in</a>
   {% endif %}
 {% endblock %}
